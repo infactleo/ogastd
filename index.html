@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anime Star Tower Defense Wiki</title>
+<link rel="icon" href="img/ui/star.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Montserrat:wght@600;700;800;900&family=Source+Sans+3:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* Built from the game itself: its HUD icons, its summon cards (rendered in Studio), its fonts
+   (Source Sans for the menus, Fredoka One for titles, Gotham on the cards - Montserrat stands in),
+   its mint menu panels with pale-mint frames and teal tabs, over the lobby's sky. */
+:root{color-scheme:light dark;
+--sky1:light-dark(#5cc3ff,#0b2036);--sky2:light-dark(#cdeeff,#173c5e);
+--mint:#ecfffb;--frame:#c6f5e6;--edge:#7cc9b8;--teal:#80e8d0;--tealD:#1e3c3c;--ink:#132f2b;--soft:#4b6661;--white:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;
+background:linear-gradient(180deg,var(--sky1) 0,var(--sky2) 640px,var(--sky2)) fixed;min-height:100vh}
+a{color:#0b6a95;text-underline-offset:2px}a:hover{color:#06496a}
+img{max-width:100%}
+.wrap{max-width:1220px;margin:0 auto;padding:0 max(2vw,10px) 40px}
+/* outlined cartoon text like the game's labels */
+.ol{color:#fff;-webkit-text-stroke:var(--sw,5px) var(--sc,#000);paint-order:stroke fill}
+/* ---------- HUD header ---------- */
+header{padding:14px 0 6px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.brand b{font:700 clamp(22px,3.2vw,34px)/1 Fredoka,sans-serif;--sw:6px;letter-spacing:.3px}
+.brand i{font:700 15px/1 Fredoka,sans-serif;font-style:normal;background:#e8302a;color:#fff;border:3px solid #fff;border-radius:8px;padding:3px 8px;box-shadow:0 2px 0 #0004}
+.search{position:relative;flex:1 1 230px;max-width:330px}
+.search input{width:100%;font:600 16px "Source Sans 3",sans-serif;padding:9px 12px 9px 38px;border-radius:12px;border:3px solid var(--frame);
+background:#fff url(img/ui/inventory.webp) no-repeat 9px 50%/20px;color:var(--ink);outline:none;min-height:44px}
+.search input:focus{border-color:#36b89c}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--mint);border:3px solid var(--frame);border-radius:12px;
+box-shadow:0 6px 0 #0002;display:none;max-height:60vh;overflow:auto;z-index:9}
+.sugg a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--ink);text-decoration:none;font-weight:700}
+.sugg a:hover,.sugg a.on{background:#d3f8ee}
+nav.hud{display:flex;gap:4px;padding:10px 0 4px;overflow-x:auto;scrollbar-width:none}
+nav.hud::-webkit-scrollbar{display:none}
+nav.hud a{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;min-width:74px;min-height:66px;padding:5px 8px 4px;
+border-radius:12px;text-decoration:none;font:700 14px/1.1 "Source Sans 3",sans-serif;--sw:3.5px;color:#fff;-webkit-text-stroke:3.5px #000;paint-order:stroke fill}
+nav.hud a img{height:38px;width:auto;filter:drop-shadow(0 2px 0 #0005);transition:transform .12s}
+nav.hud a:hover img{transform:translateY(-2px) scale(1.06)}
+nav.hud a.on{background:#ffffff4d;box-shadow:inset 0 0 0 3px #fff}
+nav.hud a:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+@media(min-width:1000px){nav.hud{justify-content:space-between}}
+/* ---------- panels ---------- */
+.panel{position:relative;background:var(--mint);border:4px solid var(--frame);border-radius:14px;padding:clamp(14px,2.2vw,24px);margin:18px 0;
+box-shadow:0 0 0 2px var(--edge),0 7px 0 2px #0a3c5626}
+.panel.tabbed{margin-top:34px;padding-top:30px}
+.ptab{position:absolute;top:-22px;left:16px;background:var(--teal);border:3px solid #fff;border-radius:11px;padding:4px 16px 3px;
+font:700 19px/1.15 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:4px var(--tealD);paint-order:stroke fill;box-shadow:0 3px 0 #1e3c3c40;display:flex;align-items:center;gap:6px}
+.ptab img{height:24px;-webkit-text-stroke:0}
+h1.pt{font:700 clamp(32px,4.6vw,48px)/1.05 Fredoka,sans-serif;margin:4px 0 6px;color:#fff;-webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000;text-wrap:balance}
+h2{font:700 clamp(21px,2.4vw,26px)/1.15 Fredoka,sans-serif;color:#124139;margin:0 0 10px;display:flex;align-items:center;gap:8px;text-wrap:balance}
+h2 img{height:28px}
+h3{font:700 18px/1.2 Fredoka,sans-serif;color:#124139;margin:18px 0 8px}
+p{margin:0 0 10px}.lede{font-size:17px;color:var(--soft);max-width:72ch}
+.muted{color:var(--soft)}.small{font-size:14px}.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.split{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) 330px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}.split>.side{order:-1}}
+/* ---------- the game's cards ---------- */
+.card{position:relative;display:block;aspect-ratio:1;container-type:inline-size;border:2px solid #000;background:#ddd;text-decoration:none;overflow:hidden}
+.card>img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card .cs{position:absolute;left:11cqw;top:47cqw;width:40cqw;height:40cqw;filter:drop-shadow(0 .8cqw 0 #0006)}
+.card .cn{position:absolute;left:48cqw;top:40cqw;width:42cqw;height:58cqw;display:flex;align-items:center;justify-content:center;
+font:700 47cqw/1 Montserrat,sans-serif;color:#f5f337;-webkit-text-stroke:3cqw #000;paint-order:stroke fill}
+.card .cp{position:absolute;left:7cqw;right:7cqw;top:1cqw;height:29cqw;display:flex;align-items:center;justify-content:center;
+font:900 21cqw/1 Montserrat,sans-serif;color:#0f0f0f;-webkit-text-stroke:2.4cqw #fff;paint-order:stroke fill}
+a.card:hover{filter:brightness(1.06)}a.card:hover .cs{transform:rotate(-8deg) scale(1.05)}
+.cell{display:flex;flex-direction:column;gap:5px;text-decoration:none;color:var(--ink)}
+.cell .nm{font:700 14px/1.15 "Source Sans 3",sans-serif;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cell .sub{font-size:13px;color:var(--soft);text-align:center;margin-top:-3px}
+.grid{display:grid;gap:16px 12px;grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.board.g4{grid-template-columns:repeat(4,minmax(0,1fr));max-width:calc(4 * 140px + 30px)}
+@media(max-width:640px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}}
+.face{display:inline-block;width:42px;height:42px;border:2px solid #000;object-fit:cover;vertical-align:middle;flex:none;background:#ddd}
+.mini{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:700}
+.mini:hover span{text-decoration:underline}
+/* currency + small icons (the game's own) */
+.cur{display:inline-flex;align-items:center;gap:3px;font-weight:900;white-space:nowrap;vertical-align:-.15em}
+.cur img{height:1.25em;width:auto}
+.cur.gem{color:#1683c9}.cur.gold{color:#b77400}.cur.cash{color:#1f7a2c}
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:5px 14px;border-radius:12px;border:3px solid var(--frame);
+background:#fff;color:#111;font:900 16px "Source Sans 3",sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 3px 0 #0001}
+.btn:hover{background:#f3fffb}.btn.on{background:#36b89c;border-color:#fff;color:#fff;box-shadow:0 3px 0 #1e3c3c40}
+.btn img{height:22px}
+.seg{display:inline-flex;border:3px solid var(--frame);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;font:900 15px "Source Sans 3",sans-serif;padding:8px 13px;cursor:pointer;color:#163733;min-height:40px}
+.seg button+button{border-left:2px solid var(--frame)}
+.seg button.on{background:#36b89c;color:#fff}
+select{font:700 15px "Source Sans 3",sans-serif;padding:8px 10px;border-radius:12px;border:3px solid var(--frame);background:#fff;color:var(--ink);min-height:42px}
+input[type=range]{accent-color:#36b89c;width:min(260px,100%);height:40px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;font:700 13px/1.6 "Source Sans 3",sans-serif;background:#d9f6ee;color:#134a42;margin:2px 4px 2px 0;white-space:nowrap}
+.chip.burn{background:#ffe1d2;color:#9a2b00}.chip.bleed{background:#ffd9df;color:#8a0f22}.chip.freeze{background:#dcf3ff;color:#0b5c8a}.chip.stun{background:#fff3c4;color:#6e5100}
+.chip.feat{background:#fff1bf;color:#6e4e00}
+/* ---------- tables ---------- */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:3px solid var(--frame);border-radius:12px;overflow:hidden;font-size:15px}
+th{background:var(--teal);color:#0f3a34;font:700 15px Fredoka,sans-serif;text-align:left;padding:7px 10px;white-space:nowrap}
+td{padding:7px 10px;border-top:1px solid #e1f3ee;vertical-align:middle}
+tbody tr:nth-child(even) td{background:#f6fffc}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0}.stack td{border:0;padding:2px 10px 2px 9em;position:relative;text-align:left}
+.stack td::before{content:attr(data-l);position:absolute;left:10px;width:8.4em;font-weight:700;color:var(--soft)}.stack td:empty{display:none}}
+/* ---------- summon box (like the summon screen) ---------- */
+.summon{background:#d6f7ee;border:3px solid #fff;border-radius:12px;padding:16px;position:relative;box-shadow:0 0 0 2px var(--edge)}
+.timer{display:inline-flex;align-items:baseline;gap:8px;font:700 15px "Source Sans 3",sans-serif;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.timer b{font:700 22px Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.hours{display:grid;gap:8px}
+.hour{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:3px solid var(--frame);border-radius:12px;padding:7px 10px}
+.hour .when{font-weight:900;line-height:1.15}.hour .when span{display:block;font-weight:600;color:var(--soft);font-size:13px}
+.faces{display:flex;gap:5px;flex-wrap:wrap}.faces .card{width:52px;border-width:2px}.faces.g .card{width:44px}
+@media(max-width:640px){.hour{grid-template-columns:1fr}}
+/* ---------- unit page (wiki infobox + star upgrade list) ---------- */
+.infobox{background:#fff;border:3px solid var(--frame);border-radius:12px;overflow:hidden}
+.infobox .ih{background:#245a53;color:#fff;font:700 20px/1.2 Fredoka,sans-serif;text-align:center;padding:9px 10px}
+.infobox .ipic{padding:14px;background:linear-gradient(#f2fffb,#e2f7f0);display:flex;justify-content:center}
+.infobox .ipic .card{width:min(230px,70%)}
+.infobox .iq{font-style:italic;color:var(--soft);text-align:center;padding:0 14px 10px;font-size:14px;background:#e2f7f0}
+.infobox dl{display:grid;grid-template-columns:auto 1fr;margin:0}
+.infobox dt,.infobox dd{margin:0;padding:7px 12px;border-top:1px solid #e1f3ee;font-size:15px}
+.infobox dt{font-weight:700;color:var(--soft);background:#f6fffc}.infobox dd{font-weight:700}
+.infobox .isec{grid-column:1/-1;background:var(--teal);color:#0f3a34;font:700 15px Fredoka,sans-serif;text-align:center;padding:5px}
+.ups{display:grid;gap:12px}
+.up{background:#fff;border:3px solid var(--frame);border-radius:12px;padding:10px 14px 10px 14px;border-left:8px solid #36b89c}
+.up.ab{border-left-color:#e8a400}
+.up h4{margin:0 0 4px;font:700 18px/1.3 Fredoka,sans-serif;color:#103a33;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.up h4 .st{color:#e8a400;-webkit-text-stroke:1.2px #6b4a00;paint-order:stroke fill}
+.up ul{margin:0;padding-left:20px}.up li{margin:2px 0}
+.up li.new{font-weight:900;color:#7a4b00}
+.up li b{font-variant-numeric:tabular-nums}
+.buffed{color:#c0390f}
+.ctrls{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+.dlg{display:grid;gap:7px}
+.line{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;background:#26302ecc;color:#fff;border-radius:10px;padding:8px 12px}
+.line b{color:#ff5a5a;font:700 15px Fredoka,sans-serif}
+.line span{font:600 15px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.2px}
+.recipe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:3px solid var(--frame);border-radius:12px;padding:10px;margin:8px 0}
+.recipe .arrow{font:700 24px Fredoka,sans-serif;color:#36b89c}
+.req{display:inline-flex;align-items:center;gap:5px;font-weight:900}
+.bar{height:10px;background:#d6f2eb;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#36b89c}
+.world{display:block;background:#fff;border:3px solid var(--frame);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink)}
+.world img.map{display:block;width:100%;aspect-ratio:320/131;object-fit:cover;border-bottom:3px solid var(--frame)}
+.world .wb{padding:10px 12px}.world h3{margin:0 0 2px}
+.world:hover{box-shadow:0 0 0 3px #36b89c}
+.banner-img{display:block;width:100%;border-radius:10px;border:3px solid #fff;box-shadow:0 0 0 2px var(--edge)}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:#fff;border:3px solid var(--frame);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:900;text-align:center}
+.tile img{height:46px}.tile:hover{box-shadow:0 0 0 3px #36b89c}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.ev{background:#fff;border:3px solid var(--frame);border-radius:12px;padding:12px;border-top:8px solid var(--c,#36b89c)}
+.ev b{display:block;font:700 18px Fredoka,sans-serif;color:#103a33}
+.ev.pass{display:flex;flex-direction:column}.ev.pass .buy{margin-top:auto}
+.btn.buy{width:100%;background:#2fbf5c;border-color:#fff;color:#fff;font:700 18px Fredoka,sans-serif;-webkit-text-stroke:4px #0d5a26;paint-order:stroke fill;box-shadow:0 0 0 2px #1d8a40,0 4px 0 #0d5a26}
+.btn.buy:hover{background:#37cf67}
+.rank{display:inline-block;min-width:96px;text-align:center;padding:2px 10px;border-radius:8px;border:2px solid #000;font:700 16px/1.3 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.abl{display:grid;gap:10px}
+.abrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start;background:#fff;border:3px solid var(--frame);border-radius:12px;padding:10px 12px}
+.abrow h4{margin:0 0 3px;font:700 18px/1.25 Fredoka,sans-serif;color:#103a33;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.abrow p{margin:0;font-size:15px}
+.abi{position:relative;width:76px;height:76px;display:flex;align-items:center;justify-content:center}
+.abi img{max-width:76px;max-height:76px;border-radius:10px;box-shadow:0 0 0 2px #0002}
+.abi img.fx,.abi img.gen{box-shadow:none;max-width:60px;max-height:60px}
+.abi img.gen{opacity:.85}
+.abi .bd{position:absolute;right:-6px;bottom:-6px;width:32px;height:32px;box-shadow:none;filter:drop-shadow(0 1px 0 #0006)}
+#pv{width:100%;height:auto;display:block;border-radius:12px;border:3px solid var(--frame);background:#78c46a}
+.skins{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.skin{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;background:#fff;border:3px solid var(--frame);border-radius:12px;padding:10px;align-items:start}
+.up img.upclip{display:block;width:min(100%,300px);height:auto;aspect-ratio:223/165;margin:10px 0 2px;border:3px solid var(--frame);border-radius:10px;background:#78c46a}
+.skin>img.skatk{grid-column:1/-1;width:100%;aspect-ratio:223/165;height:auto;border:2px solid #000;border-radius:8px;background:#78c46a}
+.atk{margin:0;display:grid;justify-items:center;gap:6px}.atk img{width:min(100%,520px);height:auto;aspect-ratio:223/165;border:3px solid var(--frame);border-radius:12px;background:#78c46a;image-rendering:auto}
+.atk figcaption{font-size:14px;color:var(--soft);text-align:center}
+.skin>img{width:100px;aspect-ratio:125/195;object-fit:cover;border:2px solid #000;border-radius:8px;background:#c4e0f2}
+.skin b{display:block;font:700 17px/1.2 Fredoka,sans-serif;color:#103a33;margin-bottom:3px}
+.packs{display:grid;gap:8px}
+.pack{display:grid;grid-template-columns:44px minmax(0,1fr) 150px;gap:10px;align-items:center;background:#fff;border:3px solid var(--frame);border-radius:12px;padding:8px 10px}
+.pack img{width:44px;height:44px;object-fit:contain}.pack b{display:block;font:700 17px Fredoka,sans-serif;color:#103a33}
+.pack .btn.buy{font-size:16px;min-height:40px;padding:4px 8px}
+.capmodels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.capmodels figure{margin:0;background:#c4e0f2;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 2px var(--edge);overflow:hidden;text-align:center}
+.capmodels img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.capmodels figcaption{font:700 15px Fredoka,sans-serif;color:#103a33;padding:6px;background:#fff}
+@media(max-width:600px){.pack{grid-template-columns:40px minmax(0,1fr)}.pack .btn.buy{grid-column:1/-1}}
+/* evolutions, ASTD wiki layout */
+.evos{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));align-items:start}
+.btn[hidden]{display:none}.evo{table-layout:fixed}.evo th{white-space:normal;width:124px;text-align:left;font:700 16px/1.2 Fredoka,sans-serif;color:#fff;background:#24414a;padding:10px 12px;vertical-align:middle}
+.evo td{padding:12px 8px;vertical-align:middle}.evo tr+tr th,.evo tr+tr td{border-top:2px solid #e3efec}.evo tr+tr th{border-top-color:#1b3238}
+.ereq{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:center}
+.ecard{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;width:90px}
+.ecount{font:700 18px/1 Fredoka,sans-serif;color:#103a33}
+.eimg{position:relative;display:block;width:90px;height:98px;border-radius:12px;padding:3px;background:var(--rb,#a7b6bd);box-shadow:0 2px 0 #0002}
+.eimg img{display:block;width:100%;height:100%;object-fit:cover;border-radius:9px;background:#ddd}
+.ename{position:absolute;left:3px;right:3px;bottom:3px;min-height:30px;display:flex;align-items:center;justify-content:center;padding:2px 4px;border-radius:0 0 9px 9px;background:#14262ee6;color:#fff;font:700 12.5px/1.1 "Source Sans 3",sans-serif;text-align:center}
+.ecard:hover .eimg{box-shadow:0 0 0 3px #36b89c}
+.r3 .eimg,.tli.r3{--rb:#f0aa00}.r4 .eimg,.tli.r4{--rb:#c81e1e}.r5 .eimg,.tli.r5{--rb:linear-gradient(135deg,#ff3b3b,#ffb03b,#fff03b,#3bff6b,#3bc8ff,#8b3bff,#ff3bd5)}
+/* enemies */
+.efil{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.efil input,.tlbar input,.tlpf input{flex:1 1 220px;font:600 16px "Source Sans 3",sans-serif;padding:8px 12px;border-radius:12px;border:3px solid var(--frame);background:#fff;color:var(--ink);min-height:44px}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{border-left:0;border-right:2px solid var(--frame)}
+.enemies{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.enemy[hidden]{display:none}.enemy{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;background:#fff;border:3px solid var(--frame);border-radius:12px;padding:10px}
+.eface{display:block;width:78px;height:78px;border:2px solid #000;border-radius:10px;background-color:#ebf9f5}
+.bsp{background-image:url(img/b/sheet.webp);background-repeat:no-repeat;background-size:1100% 1000%}
+.face.sm{width:28px;height:28px}
+.enemy b{font:700 17px/1.2 Fredoka,sans-serif;color:#103a33;margin-right:6px}
+.chip.boss{background:#c81e1e;color:#fff}.chip.mini{background:#ffd23c;color:#4a3400}
+.etypes{display:flex;flex-wrap:wrap;margin:4px 0 6px}
+.estats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.estats div{background:#ebf9f5;border-radius:8px;padding:3px 7px}.estats dt{font-size:12px;color:var(--soft)}.estats dd{margin:0;font-weight:800;white-space:nowrap;font-size:14px}
+.ewhere{margin:7px 0 0}
+/* level ranks */
+.rk{display:inline-flex;align-items:center;gap:8px;font:700 17px Fredoka,sans-serif}.rk img{height:30px;width:auto}
+/* codes */
+.codes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.code{background:#fff;border:3px solid var(--frame);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cl{display:flex;align-items:center;gap:10px}.cl code{flex:1;font:700 20px/1.2 Fredoka,sans-serif;color:#103a33;letter-spacing:.5px;overflow-wrap:anywhere}
+.cr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-weight:700}
+.rw{display:inline-flex;align-items:center;gap:6px}
+tr.locked td{color:var(--soft)}
+/* socials */
+.socials{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.social{display:flex;align-items:center;gap:16px;padding:16px 18px;background:#fff;border:1px solid #c9d3d1;border-radius:10px;text-decoration:none;color:#1d2a28;min-height:76px}
+.social:hover{border-color:#36b89c;box-shadow:0 0 0 2px #36b89c55}
+.social .logo{width:44px;height:32px;flex:none}.social b{display:block;font:700 17px/1.2 "Source Sans 3",sans-serif}.social small{color:#5d6b69;font-size:14px}
+.topics{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-top:14px}
+.topic{display:flex;flex-direction:column;gap:4px;padding:12px 14px;background:#fff;border:3px solid var(--frame);border-radius:12px;text-decoration:none;color:var(--ink)}
+.topic b{font:700 17px Fredoka,sans-serif;color:#103a33}.topic span{font-size:14px;color:var(--soft)}.topic:hover{box-shadow:0 0 0 3px #36b89c}
+/* tier list maker */
+.tlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.tlbar .btn.buy{width:auto;flex:none;padding:5px 18px}
+.tl{border:2px solid #000;background:#000;overflow:hidden}
+.tlrow{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;min-height:96px}.tlrow+.tlrow{border-top:2px solid #000}
+.tlname{display:flex;align-items:center;justify-content:center;padding:6px;color:#333;font:400 19px/1.2 Arial,"Source Sans 3",sans-serif;text-align:center}
+.tlname [contenteditable]{outline:none;min-width:20px;overflow-wrap:anywhere;border-radius:4px;padding:0 3px}.tlname [contenteditable]:focus{background:#fff9}
+.tldrop{display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;padding:2px;background:#1a1a17;min-height:96px}
+.tlside{display:flex;align-items:center;justify-content:center;gap:10px;background:#000}
+.tlside button{border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center;color:#fff}
+.tlside .gear svg{width:30px;height:30px}.tlside .arrows{display:flex;flex-direction:column;gap:12px}.tlside .arrows svg{width:22px;height:14px}
+.tlside button:hover{opacity:.75}.tlside button:focus-visible{outline:2px solid #3ccbff;outline-offset:2px}
+.tldrop.over,.tlpool.over{box-shadow:inset 0 0 0 3px #3ccbff}
+.tli{width:92px;height:92px;border-radius:4px;padding:2px;background:var(--rb,#a7b6bd);cursor:grab;touch-action:manipulation;user-select:none;flex:none}
+.tli img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px;pointer-events:none}
+.tli.sel{outline:3px solid #3ccbff;outline-offset:1px}.tli.drag{opacity:.35}
+.tlghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.06);filter:drop-shadow(0 6px 10px #0008)}
+.tlpool{margin-top:14px;background:#1a1a17;border:2px solid #000;padding:8px}
+.tlpf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.tlgrid{display:flex;flex-wrap:wrap;gap:2px;min-height:96px}.tlgrid .muted{color:#aaa}
+.tlout,.tlset{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+.tlout[hidden],.tlset[hidden]{display:none}.tloutbox,.tlsetbox{background:var(--mint);border:4px solid var(--frame);border-radius:14px;padding:16px;max-width:min(96vw,1000px);max-height:92vh;overflow:auto;text-align:center}
+.tlsetbox{width:min(96vw,460px);text-align:left}.tlsetbox h2{margin-bottom:12px}
+.tlsetbox textarea{width:100%;min-height:64px;font:16px Arial,sans-serif;padding:8px;border-radius:10px;border:3px solid var(--frame);resize:vertical}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.swatches button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0003;cursor:pointer}
+.swatches button.on{box-shadow:0 0 0 3px #111}
+.setbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tloutbox img{max-width:100%;height:auto;border-radius:6px}
+@media(max-width:600px){.tlrow{grid-template-columns:70px minmax(0,1fr) 54px;min-height:66px}.tldrop,.tlgrid{min-height:66px}.tli{width:62px;height:62px}.tlname{font-size:16px}.tlside{flex-direction:column;gap:6px}.tlside .gear svg{width:24px;height:24px}.tlside .arrows{gap:6px}.evo th{width:86px;font-size:14px}}
+.empty{padding:28px;text-align:center;color:var(--soft);font-weight:700}
+footer{text-align:center;color:light-dark(#0b3a55,#cfe8ff);font-weight:600;font-size:14px;padding:6px 0 30px}
+.notes h2{margin-top:20px}.notes ul{margin:0 0 6px;padding-left:22px}.notes li{margin:4px 0}
+@media(prefers-reduced-motion:reduce){nav.hud a img,a.card .cs{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="top">
+<a class="brand" href="#home"><b class="ol">Anime Star Tower Defense</b><i>WIKI</i></a>
+<div class="search"><input id="q" type="search" placeholder="Search units, enemies, worlds..." autocomplete="off" aria-label="Search the wiki"><div class="sugg" id="sugg"></div></div>
+</div>
+<nav class="hud" id="hud" aria-label="Wiki sections">
+<a href="#banners" data-s="banners"><img src="img/ui/summon.webp" alt=""><span>Banners</span></a>
+<a href="#units" data-s="units"><img src="img/ui/inventory.webp" alt=""><span>Units</span></a>
+<a href="#story" data-s="modes"><img src="img/ui/warp.webp" alt=""><span>Modes</span></a>
+<a href="#shop" data-s="shop"><img src="img/ui/shop.webp" alt=""><span>Shop</span></a>
+<a href="#events" data-s="events"><img src="img/ui/gem.webp" alt=""><span>Events</span></a>
+<a href="#progress" data-s="progress"><img src="img/ui/tasks.webp" alt=""><span>Progression</span></a>
+<a href="#cosmetics" data-s="cosmetics"><img src="img/ui/emotes.webp" alt=""><span>Mounts</span></a>
+<a href="#enemies" data-s="enemies"><img src="img/ui/sword.webp" alt=""><span>Enemies</span></a>
+<a href="#codes" data-s="codes"><img src="img/ui/gift-blue.png" alt=""><span>Codes</span></a>
+<a href="#tierlist" data-s="tierlist"><img src="img/ui/tier.png" alt=""><span>Tier list</span></a>
+<a href="#socials" data-s="socials"><img src="img/ui/youtube-logo.png" alt=""><span>Socials</span></a>
+<a href="#updates" data-s="updates"><img src="img/ui/starpass.webp" alt=""><span>Updates</span></a>
+</nav>
+</header>
+<main id="app"><div class="panel"><p class="empty">Loading the wiki...</p></div></main>
+<footer></footer>
+</div>
+<script>
+{
+let D=null;const U={};
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null||n===''?'-':Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const IMG='img/ui/';
+const cur=(k,n)=>`<span class="cur ${k}"><img src="${IMG}${k}.webp" alt="${k}">${fmt(n)}</span>`;
+const gems=n=>cur('gem',n),gold=n=>cur('gold',n),cash=n=>cur('cash',n);
+const robux=n=>`<span class="cur" style="color:#1d1d1d">R$ ${fmt(n)}</span>`;
+const RNAME={1:'COMMON',2:'COMMON',3:'RARE',4:'ULTRA-RARE',5:'MEGA-RARE',6:'MEGA-RARE'};
+const store={get(k,d){try{const v=localStorage.getItem('astdwiki2:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('astdwiki2:'+k,JSON.stringify(v))}catch(e){}}};
+const unitBy=id=>U[id];
+const UPGIFS=new Set([]);
+const GIFS=new Set(["Ace", "Akaza", "AlienSoldier", "AlienSoldier2", "AlienSoldier3", "AllMight", "AntSoldier", "AntSoldier2", "AntSoldier3", "AntSoldier4", "AntSoldier5", "Arrancar", "Arrancar2", "Arrancar3", "Arrancar4", "Arrancar5", "Asta", "Bakugo", "Broly", "CoyoteStarrk", "Crocodile", "DIO", "Deku", "DekuInfinite", "DekuShootStyle", "Demon", "Demon2", "Demon3", "Demon4", "Demon5", "DioBrando", "Doflamingo", "EXP1", "EXP2", "EXP3", "Eren", "Erwin", "Fiend", "Fiend2", "Fiend3", "Fiend4", "Fiend5", "Frieza", "FriezaFinalForm", "Fujitora", "Gaara", "Genos", "Goku", "GokuSSJ", "Gon", "Guts", "Hawks", "Ichigo", "Inuyasha", "Jinbei", "JonathanJoestar", "JotaroKujo", "Kakashi", "Kaneki", "KidNaruto", "Killua", "KilluaGodspeed", "King", "Kirito", "KiritoGGO", "Krillin", "Kuwabara", "LSSJBroly", "Levi", "LightYagami", "Luffy", "LuffyG4", "LuffyTS", "MajinVegeta", "Maka", "Megumin", "Meliodas", "MeliodasDemon", "Mihawk", "Minato", "Mob", "Nami", "NamiTS", "NamiWano", "Namu", "Namu2", "Namu3", "Namu4", "Naruto", "NarutoKCM", "NarutoSage", "Natsu", "Nezuko", "Obito", "Orochimaru", "Pain", "PainAsura", "PainHuman", "PirateAgent", "PirateAgent2", "PirateAgent3", "PirateAgent4", "PirateAgent5", "Rengoku", "RockLee", "Rukia", "Ryuko", "SSJ3Goku", "Sanemi", "SanjiTS", "Sasuke", "Sasuke4", "SasukeEternal", "Senku", "SharinganKakashi", "Shikamaru", "Sogeking", "SoundNinja", "SoundNinja2", "SoundNinja3", "Tanjiro", "Temari", "Tenten", "TentenTS", "Titan", "Titan2", "Titan3", "Titan4", "Titan5", "Todoroki", "Toga", "Uryu", "Usopp", "Vampire", "Vampire2", "Vampire3", "Vampire4", "Vash", "Vegeta", "Whis", "Whitebeard", "XmasCandyZoro", "XmasElfKillua", "XmasFrostNaruto", "XmasFrostTanjiro", "XmasKrampusDIO", "XmasReindeerVegeta", "XmasSantaGoku", "XmasSantaWhitebeard", "XmasSnowLuffy", "XmasSnowTodoroki", "XmasStarFujitora", "YoshikageKira", "Yusuke", "Zoro", "Zoro4"]);
+const XMAS=s=>!!s&&(s.Christmas||/^Xmas/.test(s.Id));          // (only the Christmas skins are shown on the wiki)
+const xmasSkins=()=>D.skins.SKINS.filter(XMAS);
+const bslug=n=>String(n||'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+/* every enemy / boss picture lives in one sheet (img/b/sheet.webp), 11 x 10 cells */
+const BSHEET={"Aizen":0,"Alien_Soldier_I":1,"Alien_Soldier_II":2,"Alien_Soldier_III":3,"All_For_One":4,"Ant_Guard":5,"Ant_Guard_II":6,"Ant_Guard_III":7,"Ant_Guard_IV":8,"Ant_Guard_V":9,"Ant_King":10,"Ant_Soldier":11,"Ant_Soldier_II":12,"Ant_Soldier_III":13,"Ant_Soldier_IV":14,"Ant_Soldier_V":15,"Armored_Titan":16,"Arrancar":17,"Arrancar_II":18,"Arrancar_III":19,"Arrancar_IV":20,"Arrancar_V":21,"Attack_Titan":22,"Beast_Titan":23,"Beerus":24,"Burter":25,"Colossal_Titan":26,"Crocodile":27,"Dabi":28,"Demon":29,"Demon_II":30,"Demon_III":31,"Demon_IV":32,"Demon_V":33,"Dio_Brando":34,"Doflamingo":35,"Doflamingo_Clone":36,"Esidisi":37,"Faith":38,"Female_Titan":39,"Fiend":40,"Fiend_II":41,"Fiend_III":42,"Fiend_IV":43,"Fiend_V":44,"Frieza":45,"Gin_Ichimaru":46,"Ginyu":47,"Grimmjow":48,"Guldo":49,"Hogyoku_Aizen":50,"Jackzon":51,"Jaw_Titan":52,"Jeice":53,"Jirobo":54,"Kaname_Tosen":55,"Kars":56,"Kars_Fly":57,"Kidomaru":58,"Kimimaro":59,"Love":60,"Lower_Sun_I":61,"Lower_Sun_V":62,"Mr_1":63,"Mr_2":64,"Mr_3":65,"Mr_5":66,"Muscular":67,"Mustard":68,"Nomu":69,"Nomu_II":70,"Nomu_III":71,"Nomu_IV":72,"Orochimaru":73,"Piety":74,"Pirate_Agent_I":75,"Pirate_Agent_II":76,"Pirate_Agent_III":77,"Pirate_Agent_IV":78,"Pirate_Agent_V":79,"Recoome":80,"Repose":81,"Reticence":82,"Robin":83,"Sakon_Ukon":84,"Sheer_Heart_Attack":85,"Sound_Ninja_I":86,"Sound_Ninja_II":87,"Sound_Ninja_III":88,"Stain":89,"Straizo":90,"Tayuya":91,"Titan":92,"Titan_II":93,"Titan_III":94,"Titan_IV":95,"Titan_V":96,"Toga":97,"Twice":98,"Ulquiorra":99,"Upper_Sun_I":100,"Upper_Sun_III":101,"Upper_Sun_VI":102,"Vampire":103,"Vampire_II":104,"Vampire_III":105,"Vampire_IV":106,"Wamuu":107,"Wrath":108,"Yoshikage_Kira":109},BC=11,BR=10;
+const bimg=(model,cls)=>{const i=BSHEET[bslug(model)];if(i==null)return '';return `<span class="${cls} bsp" role="img" aria-label="" style="background-position:${(i%BC)/(BC-1)*100}% ${Math.floor(i/BC)/(BR-1)*100}%"></span>`};
+const GAME_URL='https://www.roblox.com/games/104723056674541';
+const buyGame=(label)=>`<a class="btn buy" href="${GAME_URL}" target="_blank" rel="noopener">${label}</a>`;
+const art=id=>`img/u/${encodeURIComponent(id)}.webp`;
+
+/* the summon card: the game's own card (rendered in Studio) + its star, rarity number and chance */
+function card(u,o={}){
+  if(!u)return '';
+  const tag=o.href===false?'div':'a';
+  const href=o.href===false?'':` href="#unit-${esc(u.id)}"`;
+  const star=o.nostar?'':`<img class="cs" src="${IMG}star.webp" alt=""><span class="cn">${Math.max(u.r,1)}</span>`;
+  return `<${tag} class="card"${href} title="${esc(u.n)}"><img class="art" src="${art(u.id)}" alt="${esc(u.n)}" loading="lazy">${star}${o.pct!=null?`<span class="cp">${esc(o.pct)}%</span>`:''}</${tag}>`;
+}
+function cell(u,sub){if(!u)return '';return `<div class="cell">${card(u)}<a class="nm" href="#unit-${esc(u.id)}" style="color:inherit;text-decoration:none">${esc(u.n)}</a>${sub?`<span class="sub">${sub}</span>`:''}</div>`}
+function mini(u,label){if(!u)return esc(label||'?');return `<a class="mini" href="#unit-${esc(u.id)}"><img class="face" src="${art(u.id)}" alt="" loading="lazy"><span>${esc(label||u.n)}</span></a>`}
+
+/* ---------------- banners: the game's own rotation, worked out in Studio for 60 days ---------------- */
+let gemRows=[],goldRows=[];
+const hourIndex=(t=Date.now())=>Math.floor(t/1000/D.banners.rot);
+function decode(s){const out=[];for(let i=0;i<s.length;i+=2)out.push(D.banners.order[parseInt(s.substr(i,2),36)]);return out}
+function bannerAt(h){const o=h-D.banners.start;if(o<0||o>=D.banners.hours)return null;return{gem:decode(gemRows[o]),gold:decode(goldRows[o]),h}}
+const lastHour=()=>D.banners.start+D.banners.hours-1;
+const at=h=>new Date(h*D.banners.rot*1000);
+const timeStr=d=>d.toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const hm=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function left(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+String(m).padStart(h?2:1,'0')+'m '+String(x).padStart(2,'0')+'s'}
+function rel(h){const s=h*D.banners.rot-Date.now()/1000;if(s<=0)return 'now';const d=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60);return 'in '+(d?d+'d ':'')+(d||hh?hh+'h ':'')+(d?'':mm+'m')}
+const gemBoard=b=>`<div class="board">${b.gem.map((id,i)=>card(unitBy(id),{pct:D.summon.slots[i].Chance})).join('')}</div>`;
+const goldBoard=b=>`<div class="board g4">${b.gold.map((id,i)=>card(unitBy(id),{pct:D.summon.goldSlots[i]})).join('')}</div>`;
+function nextOn(id,limit=10){
+  const out=[];for(let h=Math.max(hourIndex(),D.banners.start);h<=lastHour()&&out.length<limit;h++){
+    const b=bannerAt(h);const gi=b.gem.indexOf(id),oi=b.gold.indexOf(id);
+    if(gi>=0)out.push({h,where:'Gem banner',c:D.summon.slots[gi].Chance,feat:gi===0});else if(oi>=0)out.push({h,where:'Gold banner',c:D.summon.goldSlots[oi]});
+  }return out;
+}
+function bannerNote(){
+  if(hourIndex()>lastHour())return `<p class="note"><b>This list has run out</b> (it went up to ${esc(timeStr(at(lastHour()+1)))}). It needs rebuilding from Studio.</p>`;
+  return `<p class="note">The banner changes at the start of every hour. Times are in your time zone, worked out from the game's own rotation up to ${esc(timeStr(at(lastHour()+1)))}. A banner set from the Admin Panel replaces that hour.</p>`;
+}
+const summonBox=b=>`<div class="summon"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Gem banner</h2>
+  <span class="timer">New characters in <b class="cd" data-to="${(b.h+1)*D.banners.rot}">--</b></span></div>${gemBoard(b)}
+  <div class="row" style="justify-content:space-between;margin:16px 0 10px"><h2 style="margin:0">Gold banner</h2><span class="muted small">${gold(D.summon.gold)} a summon</span></div>${goldBoard(b)}</div>`;
+
+/* ---------------- unit maths ---------------- */
+const lvMult=lv=>1+D.inv.DAMAGE_PER_LEVEL*(lv-1);
+const totalCost=u=>u.up.reduce((s,x)=>s+(x.c||0),0);
+const maxUp=u=>u.up[u.up.length-1];
+const attackAt=(u,i)=>{let a=String(u.up[0]?.at||u.at||'').split('->')[0].trim();for(let k=1;k<=i;k++)if(u.up[k].at)a=u.up[k].at;return a};
+function attackRange(u){const a=attackAt(u,0),b=attackAt(u,u.up.length-1);return a===b?a:`${a} → ${b}`}
+const BUFF_CAP=()=>D.match.BUFF_MAX_PERCENT||200;
+function erwinMax(){const e=unitBy('Erwin');return e?Math.round(maxUp(e).d*lvMult(D.inv.MAX_LEVEL)*10)/10:89.5}
+/* damage (or, for Erwin, the buff he gives) at a level with a buff on top */
+function dmgAt(u,x,lv,buff){
+  const base=x.d*lvMult(lv);
+  if(u.buff)return Math.min(base*(1+buff/100),BUFF_CAP());
+  return base*(1+buff/100);
+}
+const r2=n=>Math.round(n*100)/100;
+
+/* ---------------- views ---------------- */
+const V={};
+V.home=()=>{
+  const b=bannerAt(hourIndex());const now=hourIndex();
+  const next=[];for(let h=now+1;h<=Math.min(now+8,lastHour());h++){const x=bannerAt(h);if(x)next.push({h,u:unitBy(x.gem[0])})}
+  const newIds=['Obito',D.evo.Sasuke4?.Into,D.evo.NamiTS?.Into].filter(Boolean);
+  return `<section class="panel"><h1 class="pt">Anime Star Tower Defense Wiki</h1>
+  <p class="lede">The wiki for Anime Star Tower Defense on Roblox: ${D.units.length} units, every banner for the next 60 days, ${D.stories.length} story worlds, ${D.trials.length} trials, the shop and the events. Pictures and numbers come from the game's own files.</p>
+  ${b?summonBox(b):bannerNote()}</section>
+  ${next.length?`<section class="panel tabbed"><span class="ptab"><img src="${IMG}summon.webp" alt="">Next MEGA-RAREs</span>
+  <div class="grid">${next.map(x=>cell(x.u,`${esc(hm(at(x.h)))} · ${esc(rel(x.h))}`)).join('')}</div>
+  <div class="row" style="margin-top:14px"><a class="btn" href="#banners"><img src="${IMG}summon.webp" alt="">All upcoming banners</a></div></section>`:''}
+  <section class="panel tabbed"><span class="ptab"><img src="${IMG}starpass.webp" alt="">New in ${esc(D.meta.version)}</span>
+  <div class="grid" style="max-width:560px">${newIds.map(id=>cell(unitBy(id),id==='Obito'?'New unit':'New evolution')).join('')}</div>
+  <p class="note"><a href="#updates">Read the ${esc(D.meta.version)} notes</a></p></section>
+  <section class="panel tabbed"><span class="ptab">Browse the wiki</span><div class="tiles">
+  ${[['banners','summon','Banners & summoning'],['units','inventory','All units'],['evolutions','star','Evolutions'],['story','warp','Story worlds'],['trials','sword','Trials'],['infinite','warp','Infinite mode'],['skins','star','Skins'],['shop','shop','Shop'],['events','gem','Events'],['progress','tasks','Levels & tasks'],['codes','gift-blue.png','Codes'],['tierlist','tier.png','Tier list maker'],['enemies','sword','Enemies'],['cosmetics','emotes','Mounts & emotes'],['socials','youtube-logo.png','Socials']].map(([h,i,t])=>`<a class="tile" href="#${h}"><img src="${IMG}${i.includes('.')?i:i+'.webp'}" alt="">${t}</a>`).join('')}
+  </div></section>
+  <section class="panel tabbed"><span class="ptab"><img src="${IMG}youtube-logo.png" alt="">Socials</span><div class="socials">${socialCard('yt')}${socialCard('dc')}</div></section>`;
+};
+V.banners=()=>{
+  const now=hourIndex(),b=bannerAt(now),hours=store.get('hours',24);let rows='';
+  for(let h=now+1;h<=Math.min(now+hours,lastHour());h++){const x=bannerAt(h);if(!x)continue;const d=at(h);
+    rows+=`<div class="hour"><div class="when">${esc(hm(d))}<span>${esc(d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}))} · ${esc(rel(h))}</span></div>
+    <div class="faces">${x.gem.map(id=>card(unitBy(id),{nostar:true})).join('')}</div><div class="faces g" title="Gold banner">${x.gold.map(id=>card(unitBy(id),{nostar:true})).join('')}</div></div>`}
+  const S=D.summon;
+  return `<section class="panel"><h1 class="pt">Banners</h1>
+  <p class="lede">The units on the summon banners right now and for every hour of the next 60 days.</p>
+  ${b?summonBox(b):bannerNote()}
+  <div class="cols" style="margin-top:16px"><div><h3 style="margin-top:0">Summon prices</h3><table><tbody>
+  <tr><td>Gem summon ×1</td><td class="n">${gems(S.gem[1])}</td></tr><tr><td>Gem summon ×10</td><td class="n">${gems(S.gem[10])}</td></tr>
+  <tr><td>Gold summon ×1</td><td class="n">${gold(S.gold)}</td></tr><tr><td>Pity (gem banner)</td><td class="n">MEGA-RARE on summon ${S.pity}</td></tr></tbody></table>
+  <p class="note">Pity is saved between servers and only resets when it gives you the MEGA-RARE. The gold banner has no pity.</p></div>
+  <div><h3 style="margin-top:0">When is a unit on the banner?</h3><div class="search" style="max-width:none"><input id="bfind" type="search" placeholder="Type a unit's name" autocomplete="off" aria-label="Find a unit's next banners"></div><div id="bfound" style="margin-top:10px"></div></div></div></section>
+  <section class="panel tabbed"><span class="ptab"><img src="${IMG}summon.webp" alt="">Upcoming banners</span>
+  <p class="muted small" style="margin:0 0 10px">Your local time. Six gem-banner units, then the four on the gold banner.</p>
+  <div class="hours">${rows||'<p class="empty">No more banners worked out yet.</p>'}</div>
+  <div class="row" style="margin-top:12px">${hours<D.banners.hours?`<button class="btn" id="more">Show 24 more hours</button>`:''}<button class="btn" id="week">Show the next 7 days</button></div>${bannerNote()}</section>
+  <section class="panel tabbed"><span class="ptab">Summon rates</span><div class="cols">
+  <div><h3 style="margin-top:0">Gem banner</h3><table><thead><tr><th>Card</th><th>Rarity</th><th class="n">Chance</th></tr></thead><tbody>${S.slots.map((s,i)=>`<tr><td>Card ${i+1}</td><td>${s.Rarity}★ ${RNAME[s.Rarity]}</td><td class="n">${s.Chance}%</td></tr>`).join('')}</tbody></table>
+  <p class="note">Every MEGA-RARE in the pool takes a turn in the 5★ slot before any comes back.</p></div>
+  <div><h3 style="margin-top:0">Gold banner</h3><table><thead><tr><th>Card</th><th class="n">Chance</th></tr></thead><tbody>${S.goldSlots.map((c,i)=>`<tr><td>Card ${i+1}</td><td class="n">${c}%</td></tr>`).join('')}</tbody></table>
+  <h3>Gold banner pool</h3><div class="row">${S.goldPool.map(id=>mini(unitBy(id))).join('')}</div></div></div></section>
+  <section class="panel tabbed"><span class="ptab">Units that can be on the gem banner</span>${[5,4,3].map(r=>`<h3>${r}★ ${RNAME[r]}</h3><div class="grid">${D.units.filter(u=>u.pool&&u.r===r).map(u=>cell(u)).join('')}</div>`).join('')}</section>`;
+};
+const subTabs=(cur,list)=>`<div class="seg" style="margin-bottom:14px">${list.map(([h,t])=>`<button data-go="${h}" class="${cur===h?'on':''}">${t}</button>`).join('')}</div>`;
+const unitTabs=c=>subTabs(c,[['units','All units'],['evolutions','Evolutions'],['skins','Skins']]);
+const modeTabs=c=>subTabs(c,[['story','Story'],['infinite','Infinite'],['trials','Trials']]);
+V.units=()=>{
+  const f=store.get('filters',{r:[],pl:'',at:'',get:'',sort:'r',tr:false});
+  return `<section class="panel"><h1 class="pt">Units</h1>${unitTabs('units')}
+  <p class="lede">All ${D.units.length} units. Open one for its upgrades at any level, with or without Erwin's buff.</p>
+  <div class="row" id="filters" style="margin-bottom:14px">
+  <div class="seg">${[5,4,3,2].map(r=>`<button data-r="${r}" class="${f.r.includes(r)?'on':''}">${r}★</button>`).join('')}</div>
+  <select id="fpl" aria-label="Placement"><option value="">Ground and hill</option><option value="Ground" ${f.pl==='Ground'?'selected':''}>Ground</option><option value="Air" ${f.pl==='Air'?'selected':''}>Hill</option></select>
+  <select id="fat" aria-label="Attack type"><option value="">Any attack</option>${['Single','AoE (Cone)','AoE (Full)','AoE (Circle)','AoE (Line)','Buff','Summon','None'].map(a=>`<option ${f.at===a?'selected':''}>${a}</option>`).join('')}</select>
+  <select id="fget" aria-label="How to get"><option value="">Any way to get</option>${[['summon','Gem banner'],['gold','Gold banner'],['drop','Story drop'],['evo','Evolution'],['trial','Trial reward'],['event','Event']].map(([k,t])=>`<option value="${k}" ${f.get===k?'selected':''}>${t}</option>`).join('')}</select>
+  <select id="fsort" aria-label="Sort by"><option value="r" ${f.sort==='r'?'selected':''}>Sort: rarity</option><option value="n" ${f.sort==='n'?'selected':''}>Sort: name</option><option value="dmg" ${f.sort==='dmg'?'selected':''}>Sort: max damage</option><option value="dps" ${f.sort==='dps'?'selected':''}>Sort: max DPS</option><option value="rng" ${f.sort==='rng'?'selected':''}>Sort: max range</option><option value="cost" ${f.sort==='cost'?'selected':''}>Sort: total cost</option></select>
+  <button class="btn ${f.tr?'on':''}" id="ftr">Tradable only</button></div>
+  <div class="grid" id="ugrid"></div></section>`;
+};
+function renderGrid(){
+  const f=store.get('filters',{r:[],pl:'',at:'',get:'',sort:'r',tr:false});
+  let list=D.units.filter(u=>(!f.r.length||f.r.includes(Math.max(u.r,2)))&&(!f.pl||u.pl===f.pl)&&(!f.at||u.at.includes(f.at)||u.up.some(x=>x.at===f.at))&&(!f.get||u.get.some(g=>g.k===f.get))&&(!f.tr||u.tr));
+  const key={r:u=>-u.r,n:u=>u.n,dmg:u=>-maxUp(u).d,dps:u=>-(maxUp(u).s>0?maxUp(u).d/maxUp(u).s:0),rng:u=>-maxUp(u).r,cost:u=>-totalCost(u)}[f.sort]||(u=>-u.r);
+  list.sort((a,b)=>{const x=key(a),y=key(b);return x<y?-1:x>y?1:a.n.localeCompare(b.n)});
+  document.getElementById('ugrid').innerHTML=list.length?list.map(u=>cell(u)).join(''):'<p class="empty">No unit matches those filters.</p>';
+}
+const ABIMG={LightYagami:'ab-LightYagami',JotaroKujo:'ab-JotaroKujo',DIO:{3:'ab-DIO-3',4:'ab-DIO-4'},NarutoKCM:'ab-NarutoKCM',Erwin:'ab-Erwin',Megumin:'ab-Megumin',YoshikageKira:'ab-YoshikageKira',Vash:'ab-Vash',DekuInfinite:'ab-DekuInfinite',Fujitora:'ab-Fujitora',SasukeEternal:'ab-SasukeEternal'};
+const FX={Burn:'fx-burn',Bleed:'fx-bleed',Freeze:'fx-freeze',Stun:'fx-stun',BlackFlames:'fx-blackflames',TimeStop:'fx-timestop'};
+const FXCOL={Burn:'#ff8c28',Bleed:'#eb2832',Freeze:'#8cdcff',Stun:'#ffe13c',BlackFlames:'#873ce6'};
+function abImg(u,i){const a=ABIMG[u.id];if(!a)return null;return typeof a==='string'?a:(a[i]||null)}
+const howEffect={
+  Burn:`Each hit sets the enemy on fire: it takes the hit's damage again every 2 s for 12 s (6 ticks). Another hit restarts the timer instead of stacking, and the hardest-hitting burn keeps ticking. The last tick finishes off a normal enemy left on 5% HP or less (bosses just take the damage).`,
+  Bleed:`Each hit makes the enemy bleed: it takes the hit's damage again every 2 s for 8 s (4 ticks). Another hit restarts the timer instead of stacking, and the hardest-hitting bleed keeps ticking.`,
+  Freeze:`Each hit stops the enemy where it is for 2 s. It can still be hit while frozen, and it can't be frozen again until 3 s after it starts moving.`,
+  Stun:`Each hit stops the enemy where it is for 2 s. It can still be hit while stunned, and it can't be stunned again until 3 s after it starts moving.`};
+/* every ability / effect a unit has, with the game's icon and how it works */
+function abilities(u){
+  const A=[],seen={};
+  const add=(o)=>A.push(o);
+  if(u.man)add({img:abImg(u,0),name:u.man,when:'Placed',kind:'Manual',text:`The unit only attacks when you press its ability button (or switch on Auto). Light writes the names of enemies in range, air enemies too.`});
+  if(u.buff){const em=erwinMax();add({img:abImg(u,0),badge:'fx-buff',name:'Shinzou wo Sasageyo',when:'Placed',kind:'Manual',text:`Every other unit in Erwin's range deals more damage for ${u.buff.Duration} s, with a ${u.buff.Cooldown} s cooldown. The extra damage is his damage stat (+${fmt(u.up[0].d)}% placed, +${fmt(maxUp(u).d)}% at max, ×${lvMult(D.inv.MAX_LEVEL).toFixed(2)} at level ${D.inv.MAX_LEVEL} = +${em}%). A buffed unit wears red crossed swords and takes no other buff until its own runs out. A buffed Erwin gives a bigger buff, up to the +${BUFF_CAP()}% cap.`});}
+  if(u.sum)add({name:`Summons ${u.sum}`,when:'Placed',kind:'Passive',text:`Sends out a ${u.sum} every SPA seconds. It runs along the path with HP equal to the unit's damage and hits the enemies it touches. The unit never attacks itself.`});
+  u.up.forEach((x,i)=>{const at=i===0?'Placed':`Upgrade ${i}`,m=v=>v?'Manual':'Auto';
+    if(x.ef&&!seen[x.ef]){seen[x.ef]=1;add({img:FX[x.ef],name:x.ef,when:at,kind:'Effect',text:howEffect[x.ef]||'',effect:true});}
+    if(x.tst)add({img:abImg(u,i)||abImg(u,0)||FX.TimeStop,badge:FX.TimeStop,name:i===4&&u.id==='DIO'?'USELESS!':'Time Stop',when:at,kind:m(x.tst.Manual),text:`Freezes every enemy in range for ${x.tst.Duration} s, ${x.tst.Cooldown} s cooldown${x.tst.Damage?'. The stopped enemies take his hit too':''}. An enemy that was time-stopped can't be stopped again for 6 s after it wears off.`});
+    if(x.cl)add({img:abImg(u,i)||abImg(u,0),name:'Chakra Mode Clone',when:at,kind:m(x.cl.Manual),text:`Sends a clone with ${fmt(x.cl.HP)} HP running down the path, ${x.cl.Cooldown} s cooldown. It hits the enemies it runs into.`});
+    if(x.ts)add({name:'Tsunami',when:at,kind:'Auto',text:`Every ${x.ts.Cooldown} s a wave with ${fmt(x.ts.HP)} HP starts at the base and rolls back along the path, hitting the enemies it meets until its HP runs out.`});
+    if(x.ex)add({img:abImg(u,i)||abImg(u,0),name:'Explosion',when:at,kind:m(x.ex.Manual),text:`After a ${x.ex.Countdown} s countdown a blast of ${x.ex.Multiplier}× her damage hits everything within ${x.ex.Radius} range of where she stands, ${x.ex.Cooldown} s cooldown.`});
+    if(x.bo)add({img:abImg(u,i)||abImg(u,0),name:'Detonate Bomb',when:at,kind:m(x.bo.Manual),text:`His hits plant a bomb on the enemy; the button sets off every bomb for ${x.bo.Multiplier}× his damage, ${x.bo.Cooldown} s cooldown.`});
+    if(x.rw)add({img:abImg(u,i)||abImg(u,0),name:'E:REWIND',when:at,kind:m(x.rw.Manual),text:`For ${x.rw.Duration} s he attacks every ${x.rw.SPA} s and deals +${Math.round(x.rw.DamageBonus*100)}% damage, ${x.rw.Cooldown} s cooldown.`});
+    if(x.tg)add({img:abImg(u,i)||abImg(u,0),name:'Target',when:at,kind:'Manual',text:`One shot at the last enemy in his range, ${x.tg.Cooldown} s cooldown. With nobody in range there's no shot and no cooldown.`});
+    if(x.me)add({img:abImg(u,i)||abImg(u,0),name:'Meteor Strikes',when:at,kind:m(x.me.Manual),text:`Every enemy in range, ground and air, takes ${x.me.Multiplier}× his damage, ${x.me.Cooldown} s cooldown. Erwin's buff counts.`});
+    if(x.bf)add({img:abImg(u,i)||abImg(u,0),badge:FX.BlackFlames,name:'Black Flames!',when:at,kind:m(x.bf.Manual),text:`Every enemy in range, air too, burns in black flames: ${x.bf.Percent}% of his damage every 2 s for 60 s, ${x.bf.Cooldown} s cooldown. It ticks alongside a normal Burn.`});
+    if(x.rg)add({name:'Rage',when:at,kind:'Passive',text:`+${fmt(x.rg)} damage at the start of every wave, for ${D.match.RAGE_MAX_WAVES||5} waves at most. Selling him starts it over.`});
+    if(x.hp)add({name:'Angel Gift',when:at,kind:'Passive',text:`Adds ${fmt(x.hp.L1)} base HP at the start of every wave at level 1 (${fmt(x.hp.L80)} at level ${D.inv.MAX_LEVEL}); it can go over the base's max HP.`});
+    if(x.su)add({name:`Summons ${x.su}`,when:at,kind:'Passive',text:`From this upgrade on, the summons are ${x.su}.`});
+  });
+  if(u.ns)add({name:"Can't be sold",when:'Always',kind:'Rule',text:`Once placed it stays, so the ability can't be spammed by buying, using and selling.`});
+  if(u.opp)add({name:'One per player',when:'Always',kind:'Rule',text:`Each player can only place one.`});
+  if(u.ob)add({name:'Bleeding enemies only',when:'Always',kind:'Rule',text:`Only hits enemies that are bleeding.`});
+  return A;
+}
+function abilityHTML(u){
+  const A=abilities(u);if(!A.length)return '';
+  return `<section class="panel tabbed"><span class="ptab"><img src="${IMG}sword.webp" alt="">Abilities</span><div class="abl">${A.map(a=>`<div class="abrow">
+  <div class="abi">${a.img?`<img src="${IMG}${a.img}.webp" alt="" class="${a.effect?'fx':''}">`:`<img src="${IMG}sword.webp" alt="" class="gen">`}${a.badge&&a.badge!==a.img?`<img class="bd" src="${IMG}${a.badge}.webp" alt="">`:''}</div>
+  <div><h4>${esc(a.name)} <span class="chip">${esc(a.when)}</span><span class="chip ${a.kind==='Manual'?'feat':''}">${esc(a.kind)}</span></h4><p>${a.text}</p></div></div>`).join('')}</div>
+  ${A.some(a=>a.kind==='Manual')?`<p class="note">Manual abilities have a button in the unit's panel (F key). Auto, under the button, uses it for you as soon as it's ready.</p>`:''}</section>`;
+}
+const effChip=e=>`<span class="chip ${String(e).toLowerCase()}">${FX[e]?`<img src="${IMG}${FX[e]}.webp" alt="" style="height:16px">`:''}${esc(e)}</span>`;
+function ecard(u,n){if(!u)return '';return `<a class="ecard r${Math.max(u.r,2)}" href="#unit-${esc(u.id)}">${n?`<b class="ecount">${n}x</b>`:''}<span class="eimg"><img src="img/u/${esc(u.id)}.webp" alt="" loading="lazy"><span class="ename">${esc(u.n)}</span></span></a>`}
+function recipe(src,r){if(!r)return '';return `<table class="evo"><tbody><tr><th>Required units</th><td><div class="ereq">${r.Requires.map(([id,n])=>ecard(unitBy(id),n)).join('')}</div></td></tr><tr><th>Result</th><td><div class="ereq">${ecard(unitBy(r.Into))}</div></td></tr></tbody></table>`}
+function introOf(u){
+  const a=attackAt(u,0),b=attackAt(u,u.up.length-1);
+  const where=u.get.length?u.get.map(g=>g.t).join(', '):'no way to get right now';
+  const role=u.buff?'support unit that buffs other units\' damage':u.up.some(x=>x.m)?'money unit':`${a}${a!==b?` unit that becomes ${b} when upgraded`:' unit'}`;
+  return `${esc(u.n)}${u.a?` (${esc(u.a)} in ASTD)`:''} is a ${u.r}★ ${RNAME[Math.max(u.r,2)]} ${u.pl==='Air'?'hill':'ground'} ${role}. How to get: ${esc(where)}.`;
+}
+V.unit=id=>{
+  const u=unitBy(id);if(!u)return `<section class="panel"><p class="empty">No unit called "${esc(id)}".</p></section>`;
+  const next=nextOn(u.id,8),fu=maxUp(u),f0=u.up[0];
+  const money=u.up.some(x=>x.m);
+  const em=erwinMax();
+  return `<section class="panel"><div class="split"><div>
+  <h1 class="pt">${esc(u.n)}</h1><p class="lede">${introOf(u)}</p>
+  <div class="ctrls"><div class="seg" id="lvseg"><button data-lv="1">Level 1</button><button data-lv="${D.inv.MAX_LEVEL}">Level ${D.inv.MAX_LEVEL}</button></div>
+  <label class="row" style="gap:8px"><span class="small muted">Level <b id="lvv">1</b></span><input id="lv" type="range" min="1" max="${D.inv.MAX_LEVEL}" value="1"></label></div>
+  ${u.up.some(x=>x.d>0)?`<div class="ctrls"><span class="small" style="font-weight:900">Erwin buff</span><div class="seg" id="buffseg"><button data-b="0">None</button><button data-b="${em}">One Erwin +${em}%</button><button data-b="${BUFF_CAP()}">Max buff +${BUFF_CAP()}%</button></div></div>`:''}
+  <div class="ups" id="ups"></div>
+  <p class="note">Damage goes up ${Math.round(D.inv.DAMAGE_PER_LEVEL*100)}% a level (×${lvMult(D.inv.MAX_LEVEL).toFixed(2)} at level ${D.inv.MAX_LEVEL}); range and SPA stay the same. DPS is damage ÷ SPA for each enemy hit. Selling gives back ${Math.round(D.match.SELL_REFUND*100)}% of what you spent.${u.buff?'':` Erwin's buff multiplies damage: one level ${D.inv.MAX_LEVEL} Erwin gives +${em}%, and Erwins buffing each other reach the +${BUFF_CAP()}% cap.`}</p>
+  </div><aside class="side"><div class="infobox"><div class="ih">${esc(u.n)}</div><div class="ipic">${card(u,{href:false})}</div>
+  ${u.a?`<div class="iq">${esc(u.a)} in All Star Tower Defense</div>`:''}
+  <dl><dt>Rarity</dt><dd>${u.r}★ ${RNAME[Math.max(u.r,2)]}</dd><dt>Deployment</dt><dd>${cash(u.dc)}</dd>
+  <dt>Upgrade levels</dt><dd>${u.up.length-1}</dd><dt>Total cost</dt><dd>${cash(totalCost(u))}</dd>
+  <dt>Tower type</dt><dd>${u.pl==='Air'?'Hill':'Ground'}</dd><dt>Tradable</dt><dd>${u.tr?'Yes':'No'}</dd>
+  <div class="isec">Attack stats (level 1)</div>
+  <dt>Attack type</dt><dd>${esc(attackRange(u))}</dd>
+  ${u.up.some(x=>x.d>0)?`<dt>${u.buff?'Buff':'Damage'}</dt><dd>${fmt(f0.d)}${u.buff?'%':''} → ${fmt(fu.d)}${u.buff?'%':''}</dd>`:''}
+  ${u.up.some(x=>x.s>0)?`<dt>SPA</dt><dd>${fmt(f0.s)} → ${fmt(fu.s)}</dd>`:''}<dt>Range</dt><dd>${fmt(f0.r)} → ${fmt(fu.r)}</dd>
+  ${money?`<dt>Cash / wave</dt><dd>${fmt(f0.m?.L1)} → ${fmt(fu.m?.L80)}</dd>`:''}
+  <div class="isec">How to get</div><dd style="grid-column:1/-1">${u.get.length?u.get.map(g=>`<span class="chip">${esc(g.t)}${g.c?` · ${g.c}%`:''}</span>`).join(''):'<span class="muted">Not obtainable right now</span>'}</dd></dl></div></aside></div></section>
+  ${u.buff?`<section class="panel tabbed"><span class="ptab">Infinite buff</span><p>Erwin's buff doesn't stack: a unit that's already buffed takes nothing from another Erwin until its buff runs out. But a buffed Erwin gives a bigger buff (his own % × 1 + the buff he got), so Erwins buffing each other chain up to the +${BUFF_CAP()}% cap: level ${D.inv.MAX_LEVEL} Erwins go +${em}% → +${r2(Math.min(em*(1+em/100),BUFF_CAP()))}% → +${BUFF_CAP()}%.</p>
+  <p><b>Four Erwins in the same spot keep the buff on forever</b>: one goes every 15 seconds, so the units are never unbuffed and the chain stays at the cap. With all four on <b>Auto</b> the game does the timing for you. Units placed while a buff is running join it, and three Erwins are not enough for the chain.</p></section>`:''}
+  ${abilityHTML(u)}
+  <section class="panel tabbed"><span class="ptab">More</span><div class="cols"><div><h3 style="margin-top:0">Evolution</h3>${u.evo?recipe(u.id,u.evo):'<p class="muted">Doesn\'t evolve.</p>'}${u.from.map(s=>recipe(s,D.evo[s])).join('')}</div>
+  <div><h3 style="margin-top:0">Next on the banner</h3>${next.length?`<table class="stack"><thead><tr><th>When</th><th>Banner</th><th class="n">Chance</th></tr></thead><tbody>${next.map(x=>`<tr><td data-l="When">${esc(timeStr(at(x.h)))} <span class="muted small">${esc(rel(x.h))}</span></td><td data-l="Banner">${x.where}${x.feat?' <span class="chip feat">5★ slot</span>':''}</td><td class="n" data-l="Chance">${x.c}%</td></tr>`).join('')}</tbody></table>`:`<p class="muted">${u.pool||D.summon.goldPool.includes(u.id)?'Not on a banner in the hours worked out so far.':'Never on a banner.'}</p>`}
+  ${(()=>{const ks=u.sk.map(id=>D.skins.SKINS.find(z=>z.Id===id)).filter(XMAS);return ks.length?`<h3>Skins</h3><div class="row">${ks.map(k=>`<a class="mini" href="#skins"><img src="img/s/${esc(k.Id)}.webp" alt="" style="width:40px;height:62px;object-fit:cover;border:2px solid #000;border-radius:4px"><span>${esc(k.Name)} <span class="muted small">${esc(k.Rarity)}</span></span></a>`).join('')}</div>`:''})()}</div></div></section>`;
+};
+function fillUps(u){
+  const lv=store.get('lv',1),buff=u.up.some(x=>x.d>0)?store.get('buff',0):0;const money=u.up.some(x=>x.m);const t=(lv-1)/Math.max(D.inv.MAX_LEVEL-1,1);
+  document.getElementById('lvv').textContent=lv;document.getElementById('lv').value=lv;
+  document.querySelectorAll('#lvseg button').forEach(b=>b.classList.toggle('on',+b.dataset.lv===lv));
+  document.querySelectorAll('#buffseg button').forEach(b=>b.classList.toggle('on',+b.dataset.b===buff));
+  let prev=null;
+  document.getElementById('ups').innerHTML=u.up.map((x,i)=>{
+    const d=r2(dmgAt(u,x,lv,buff)),a=attackAt(u,i),li=[];
+    const bc=buff?' class="buffed"':'';
+    if(i===0){li.push(`<li>Tower type: <b>${u.pl==='Air'?'Hill':'Ground'}${a&&a!=='None'?', '+esc(a):''}</b></li>`)}
+    else if(a!==attackAt(u,i-1))li.push(`<li class="new">Attack type changes to ${esc(a)}</li>`);
+    if(u.buff)li.push(`<li>Buff given: <b${bc}>+${fmt(d)}%</b>${buff?` <span class="muted small">(he's buffed +${buff}%)</span>`:''}</li>`);
+    else if(x.d>0)li.push(`<li>Damage: <b${bc}>${fmt(d)}</b></li>`);
+    li.push(`<li>Range: <b>${fmt(x.r)}</b></li>`);
+    if(x.s>0)li.push(`<li>SPA: <b>${fmt(x.s)}</b></li>`);
+    if(!u.buff&&x.d>0&&x.s>0)li.push(`<li>DPS: <b${bc}>${fmt(r2(d/x.s))}</b></li>`);
+    if(x.m)li.push(`<li>Cash per wave: <b>${cash(Math.floor(x.m.L1+(x.m.L80-x.m.L1)*t))}</b></li>`);
+    if(x.ef)li.push(`<li>Effect: ${effChip(x.ef)}</li>`);
+    if(x.sp)li.push(`<li>Splash: <b>${fmt(x.sp)}</b></li>`);if(x.ca)li.push(`<li>Cone: <b>${fmt(x.ca)}°</b></li>`);if(x.lw)li.push(`<li>Line width: <b>${fmt(x.lw)}</b></li>`);
+    if(x.ab)li.push(`<li class="new">+${esc(x.ab)}</li>`);
+    if(x.su)li.push(`<li class="new">+Summons ${esc(x.su)}</li>`);
+    prev=x;
+    const clip=i===0?(GIFS.has(u.id)?`img/g/${u.id}.webp`:''):(UPGIFS.has(u.id+'_'+i)?`img/g/${u.id}_${i}.webp`:'');
+    return `<div class="up${x.ab?' ab':''}"><h4><span class="st">★</span> ${i===0?'Deployment':'Upgrade '+i} <span class="muted" style="font-weight:600">-</span> ${cash(x.c)}</h4><ul>${li.join('')}</ul>${clip?`<img class="upclip" src="${esc(clip)}" alt="${esc(u.n)} ${i===0?'attacking':'using '+esc(x.ab||'this upgrade')} in the game" loading="lazy" width="223" height="165">`:''}</div>`;
+  }).join('');
+}
+function previewHTML(u){
+  const gif=GIFS.has(u.id)?`<figure class="atk"><img src="img/g/${esc(u.id)}.webp" alt="${esc(u.n)} attacking in the game" loading="lazy" width="223" height="165"><figcaption>${esc(u.n)}'s attack in the game (placed, no upgrades).</figcaption></figure>`:'';
+  return `<section class="panel tabbed"><span class="ptab">Attack preview</span>${gif}
+  ${gif?'<h3 style="margin:14px 0 8px">Range and hit area</h3>':''}
+  <div class="ctrls"><span class="small" style="font-weight:900">Upgrade</span><div class="seg" id="pvseg">${u.up.map((x,i)=>`<button data-u="${i}">${i===0?'Placed':i}</button>`).join('')}</div><span class="small muted" id="pvinfo"></span></div>
+  <canvas id="pv" width="960" height="400" aria-label="Top-down preview of ${esc(u.n)}'s attack"></canvas>
+  <p class="note">Seen from above: the ring is the unit's range and the coloured shape is where its attack lands, at the upgrade picked here and the level and Erwin buff picked above. Attacks play faster than in a match so you can see them.</p></section>`;
+}
+let pvStop=null;
+function startPreview(u){
+  if(pvStop)pvStop();const cv=document.getElementById('pv');if(!cv)return;const g=cv.getContext('2d');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2+10;
+  const face=new Image();face.src=art(u.id);
+  const icons={};for(const k of Object.keys(FX).concat(['buff','gold']))icons[k]=Object.assign(new Image(),{src:IMG+(k==='buff'?'fx-buff':k==='gold'?'gold':FX[k])+'.webp'});
+  let up=store.get('pv:'+u.id,u.up.length-1);if(up>=u.up.length)up=u.up.length-1;
+  const rMax=Math.max(...u.up.map(x=>x.r||1));const px=165/rMax;
+  const path=[[0,330],[170,330],[230,110],[470,80],[560,300],[760,320],[820,120],[960,110]];
+  const segs=[];let total=0;for(let i=1;i<path.length;i++){const [a,b]=[path[i-1],path[i]];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,l,s:total});total+=l}
+  const at=d=>{for(const q of segs)if(d<=q.s+q.l){const t=(d-q.s)/q.l;return [q.a[0]+(q.b[0]-q.a[0])*t,q.a[1]+(q.b[1]-q.a[1])*t]}return path[path.length-1]};
+  let enemies=[],pops=[],shots=[],last=performance.now(),spawn=0,cool=0.4,run=true;
+  {const hp0=Math.max(dmgNow(),1)*4.5;for(let k=0;k<13;k++)enemies.push({p:k*63,hp:hp0,max:hp0,flash:0})}  // (already on the path when it opens)
+  const seg=document.querySelectorAll('#pvseg button');
+  const mark=()=>{seg.forEach(b=>b.classList.toggle('on',+b.dataset.u===up));const x=u.up[up],a=attackAt(u,up);
+    document.getElementById('pvinfo').textContent=`${a||'No attack'} · range ${fmt(x.r)}${x.s>0?` · SPA ${fmt(x.s)}`:''}${x.ca?` · cone ${x.ca}°`:''}${x.sp?` · splash ${fmt(x.sp)}`:''}${x.lw?` · width ${fmt(x.lw)}`:''}`};
+  seg.forEach(b=>b.onclick=()=>{up=+b.dataset.u;store.set('pv:'+u.id,up);shots=[];mark()});mark();
+  function dmgNow(){const lv=store.get('lv',1),buff=u.up.some(x=>x.d>0)?store.get('buff',0):0;return r2(dmgAt(u,u.up[up],lv,buff))}
+  function effectNow(){let e=null;for(let k=0;k<=up;k++)if(u.up[k].ef)e=u.up[k].ef;return e}
+  function hit(e,d){e.hp-=d;e.flash=0.18;pops.push({x:e.x,y:e.y-16,t:0,v:fmt(Math.round(d))});const ef=effectNow();if(ef)e.fx={n:ef,t:ef==='Freeze'||ef==='Stun'?2:ef==='Burn'?4:3}}
+  function frame(now){
+    if(!run||!document.body.contains(cv)){run=false;return}
+    const dt=Math.min(0.05,(now-last)/1000);last=now;
+    const x=u.up[up],a=String(attackAt(u,up)||'None'),R=(x.r||0)*px,d=dmgNow();
+    spawn-=dt;if(spawn<=0){spawn=0.9;enemies.push({p:0,hp:Math.max(d,1)*4.5,max:Math.max(d,1)*4.5,flash:0})}
+    for(const e of enemies){const held=e.fx&&(e.fx.n==='Freeze'||e.fx.n==='Stun');if(!held)e.p+=dt*70;[e.x,e.y]=at(e.p);if(e.flash>0)e.flash-=dt;if(e.fx){e.fx.t-=dt;if(e.fx.t<=0)e.fx=null}}
+    enemies=enemies.filter(e=>e.hp>0&&e.p<total);
+    const inRange=enemies.filter(e=>Math.hypot(e.x-cx,e.y-cy)<=R).sort((p,q)=>q.p-p.p);
+    cool-=dt;const spa=x.s>0?Math.max(0.55,Math.min(2.2,x.s/3)):1.6;
+    if(cool<=0){cool=spa;
+      if(u.buff){shots.push({k:'buff',t:0})}
+      else if(x.m&&!x.d){shots.push({k:'coin',t:0})}
+      else if(inRange.length&&d>0){const tg=inRange[0],ang=Math.atan2(tg.y-cy,tg.x-cx);
+        if(a.includes('Cone')){const ca=(x.ca||D.match.CONE_ANGLE||70)*Math.PI/180;shots.push({k:'cone',t:0,ang,ca,R});for(const e of inRange){let da=Math.abs(((Math.atan2(e.y-cy,e.x-cx)-ang+Math.PI*3)%(Math.PI*2))-Math.PI);if(da<=ca/2)hit(e,d)}}
+        else if(a.includes('Full')){shots.push({k:'ring',t:0,R});for(const e of inRange)hit(e,d)}
+        else if(a.includes('Circle')){const sr=Math.max(18,(x.sp||4)*px);shots.push({k:'splash',t:0,x:tg.x,y:tg.y,sr});for(const e of enemies)if(Math.hypot(e.x-tg.x,e.y-tg.y)<=sr)hit(e,d)}
+        else if(a.includes('Line')){const w=Math.max(10,(x.lw||3)*px);shots.push({k:'beam',t:0,ang,R,w});for(const e of inRange){const rx=e.x-cx,ry=e.y-cy,al=rx*Math.cos(ang)+ry*Math.sin(ang),pr=Math.abs(-rx*Math.sin(ang)+ry*Math.cos(ang));if(al>=0&&pr<=w/2)hit(e,d)}}
+        else{shots.push({k:'shot',t:0,x:tg.x,y:tg.y});hit(tg,d)}}
+      else cool=0.15}
+    // ground, path, range
+    g.fillStyle='#78c46a';g.fillRect(0,0,W,H);
+    g.lineCap='round';g.lineJoin='round';g.strokeStyle='#c99a5b';g.lineWidth=46;g.beginPath();path.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();
+    g.strokeStyle='#ddb57a';g.lineWidth=34;g.stroke();
+    g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.arc(cx,cy,R,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;g.setLineDash([10,8]);g.stroke();g.setLineDash([]);
+    const col=FXCOL[effectNow()]||'#fff3a8';
+    for(const s of shots){s.t+=dt;const k=Math.min(1,s.t/0.35),fade=1-k;
+      g.globalAlpha=Math.max(0,fade);
+      if(s.k==='cone'){g.fillStyle=col;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,s.R*(0.4+0.6*k),s.ang-s.ca/2,s.ang+s.ca/2);g.closePath();g.fill()}
+      if(s.k==='ring'){g.strokeStyle=col;g.lineWidth=14;g.beginPath();g.arc(cx,cy,s.R*k,0,7);g.stroke()}
+      if(s.k==='splash'){g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(s.x,s.y);g.stroke();g.fillStyle=col;g.beginPath();g.arc(s.x,s.y,s.sr*(0.5+0.5*k),0,7);g.fill()}
+      if(s.k==='beam'){g.save();g.translate(cx,cy);g.rotate(s.ang);g.fillStyle=col;g.fillRect(0,-s.w/2,s.R,s.w);g.restore()}
+      if(s.k==='shot'){g.strokeStyle=col;g.lineWidth=6;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+(s.x-cx)*Math.min(1,k*2),cy+(s.y-cy)*Math.min(1,k*2));g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(s.x,s.y,10*fade+4,0,7);g.fill()}
+      if(s.k==='buff'){g.strokeStyle='#ffd23c';g.lineWidth=10;g.beginPath();g.arc(cx,cy,R*k,0,7);g.stroke()}
+      if(s.k==='coin'&&icons.gold.complete){g.drawImage(icons.gold,cx-14,cy-60-30*k,28,28)}
+      g.globalAlpha=1}
+    shots=shots.filter(s=>s.t<0.4);
+    if(u.buff){// three units in range get the crossed swords
+      [[cx-95,cy+40],[cx+90,cy+50],[cx+20,cy-105]].forEach(([qx,qy])=>{g.fillStyle='#3b6fd8';g.beginPath();g.arc(qx,qy,15,0,7);g.fill();g.strokeStyle='#000';g.lineWidth=3;g.stroke();if(icons.buff.complete)g.drawImage(icons.buff,qx-13,qy-44,26,26)})}
+    for(const e of enemies){g.fillStyle=e.flash>0?'#fff':'#c0392b';g.beginPath();g.arc(e.x,e.y,13,0,7);g.fill();g.strokeStyle='#000';g.lineWidth=3;g.stroke();
+      g.fillStyle='#222';g.fillRect(e.x-18,e.y-26,36,6);g.fillStyle='#4cd964';g.fillRect(e.x-18,e.y-26,36*Math.max(0,e.hp/e.max),6);
+      if(e.fx&&icons[e.fx.n]&&icons[e.fx.n].complete)g.drawImage(icons[e.fx.n],e.x-10,e.y-50,20,20)}
+    // the unit (its card, round)
+    g.save();g.beginPath();g.arc(cx,cy,30,0,7);g.closePath();g.fillStyle='#fff';g.fill();g.clip();if(face.complete)g.drawImage(face,cx-30,cy-30,60,60);g.restore();
+    g.strokeStyle='#000';g.lineWidth=4;g.beginPath();g.arc(cx,cy,30,0,7);g.stroke();
+    g.font='900 18px Montserrat,sans-serif';g.textAlign='center';g.lineJoin='round';
+    for(const q of pops){q.t+=dt;g.globalAlpha=Math.max(0,1-q.t/0.8);g.lineWidth=4;g.strokeStyle='#000';g.strokeText(q.v,q.x,q.y-q.t*40);g.fillStyle='#fff';g.fillText(q.v,q.x,q.y-q.t*40);g.globalAlpha=1}
+    pops=pops.filter(q=>q.t<0.8);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);pvStop=()=>{run=false};
+}
+V.evolutions=()=>{
+  const list=Object.entries(D.evo).map(([s,r])=>({s,r,u:unitBy(r.Into)})).sort((a,b)=>(b.u?.r||0)-(a.u?.r||0)||(a.u?.n||'').localeCompare(b.u?.n||''));
+  return `<section class="panel"><h1 class="pt">Evolutions</h1>${unitTabs('evolutions')}<p class="lede">Open the first required unit in Inventory → Evolve and feed it the other required units to get the result. ${list.length} recipes.</p>
+  ${[5,4,3,2].map(r=>{const g=list.filter(x=>Math.max(x.u?.r||2,2)===r);return g.length?`<h2>${r}★ results</h2><div class="evos">${g.map(x=>recipe(x.s,x.r)).join('')}</div>`:''}).join('')}</section>`;
+};
+V.skins=()=>{
+  const R=D.skins.RARITIES,list=xmasSkins().sort((a,b)=>(R[b.Rarity]?.Order||0)-(R[a.Rarity]?.Order||0));
+  return `<section class="panel"><h1 class="pt">Skins</h1>${unitTabs('skins')}<p class="lede">${list.length} Christmas skins, each shown attacking in the game. A skin changes how a unit and its attacks look, never its stats. They come from the <a href="#shop">Christmas Capsule</a> and are kept in Inventory → Skins.</p>
+  <div class="skins">${list.map(k=>{const r=R[k.Rarity]||{};return `<div class="skin">${GIFS.has(k.Id)?`<img class="skatk" src="img/g/${esc(k.Id)}.webp" alt="${esc(k.Name)} attacking in the game" loading="lazy" width="223" height="165">`:''}<img src="img/s/${esc(k.Id)}.webp" alt="${esc(k.Name)}" loading="lazy">
+  <div class="sb"><b>${esc(k.Name)}</b><span class="chip" style="background:${esc(r.Gradient?.[0]||'#eee')};color:${esc(r.TextColor||'#333')}">${esc(k.Rarity)}</span>
+  <div class="row" style="margin:4px 0">${mini(unitBy(k.Unit))}</div><p class="small" style="margin:0">${esc(k.VfxDesc||'')}</p>
+  ${k.Exclusive?`<p class="small muted" style="margin:4px 0 0">${esc(String(k.Exclusive).replace(/2021/g,'2026'))} · November 29, 2026</p>`:''}</div></div>`}).join('')}</div></section>`;
+};
+V.story=()=>`<section class="panel"><h1 class="pt">Story mode</h1>${modeTabs('story')}
+  <p class="lede">${D.stories.length} worlds with 6 acts each. Clearing an act gives ${gems(D.match.FIRST_CLEAR_GEMS)} the first time, then ${gems(D.match.CLEAR_GEMS)} and ${gold(D.match.CLEAR_GOLD)}. Extreme has ${D.match.STORY_EXTREME_HEALTH}× enemy HP and pays ${D.match.EXTREME_REWARDS}× the rewards. Beating a world's act 6 unlocks its mount.</p>
+  <div class="cols">${D.stories.map(s=>`<a class="world" href="#story-${esc(s.id)}"><img class="map" src="img/map/${esc(s.id)}.webp" alt="${esc(s.n)} map" loading="lazy"><div class="wb"><h3>${esc(s.n)}</h3><p class="muted small" style="margin:0 0 8px;display:flex;align-items:center;gap:6px">${s.acts[5]?.bm?bimg(s.acts[5].bm,'face sm'):''}Final boss: ${esc(s.acts[5]?.boss||'-')} · ${s.acts[0]?.waves||15} waves an act</p>
+  <div class="faces">${s.drops.map(d=>card(unitBy(d.Id),{nostar:true,href:false})).join('')}</div></div></a>`).join('')}</div></section>`;
+V.storyDetail=id=>{
+  const s=D.stories.find(x=>x.id===id);if(!s)return '<section class="panel"><p class="empty">Unknown world.</p></section>';
+  const mount=D.mounts.find(m=>m.Story===s.id);
+  return `<section class="panel"><div class="split"><div><h1 class="pt">${esc(s.n)}</h1>${modeTabs('story')}
+  <p class="lede">${s.acts.length} acts${mount?`. Beating act 6 unlocks the <b>${esc(mount.Name)}</b> mount (claim it in Tasks)`:''}.</p>
+  <h2>Drops</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${s.drops.map(d=>cell(unitBy(d.Id),`${esc(d.Rarity)} · ${d.Chance}%`)).join('')}</div></div>
+  <aside class="side"><img class="banner-img" src="img/map/${esc(s.id)}.webp" alt="${esc(s.n)} map"></aside></div></section>
+  <section class="panel tabbed"><span class="ptab">Acts</span><div class="tw"><table class="stack"><thead><tr><th>Act</th><th>Name</th><th class="n">Level</th><th>Boss</th><th class="n">Boss HP</th><th class="n">Waves</th><th class="n">Enemies</th><th>Enemy types</th></tr></thead><tbody>
+  ${s.acts.map((a,i)=>`<tr><td data-l="Act">${i+1}</td><td data-l="Name">${esc(a.n)}</td><td class="n" data-l="Level">${a.lv}</td><td data-l="Boss"><span class="mini">${a.bm?bimg(a.bm,'face'):''}<b>${esc(a.boss||'-')}</b></span></td><td class="n" data-l="Boss HP">${fmt(a.bosses?.[0]?.Health)}</td><td class="n" data-l="Waves">${a.waves??'-'}</td><td class="n" data-l="Enemies">${fmt(a.en)}</td><td data-l="Types">${(a.ty||[]).filter(t=>t!=='Boss').map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">HP is for one player on Normal. With more players: ×1.6 / ×2.2 / ×2.8 for 2 / 3 / 4 players. Extreme: ×${D.match.STORY_EXTREME_HEALTH}.</p>
+  <h3>Strongest enemy each wave, act 6</h3>${hpBars(s.acts[5]?.hp||[])}</section>`;
+};
+function hpBars(hp){const m=Math.max(1,...hp);return `<div class="dlg">${hp.map((h,i)=>`<div class="row" style="flex-wrap:nowrap"><span style="width:64px;font-weight:700">Wave ${i+1}</span><div class="bar" style="flex:1"><i style="width:${Math.max(1,h/m*100)}%"></i></div><span style="width:80px;text-align:right;font-weight:900">${fmt(h)}</span></div>`).join('')}</div>`}
+V.infinite=()=>{
+  const I=D.infinite;
+  return `<section class="panel"><h1 class="pt">Infinite mode</h1>${modeTabs('infinite')}
+  <p class="lede">The waves never stop. Walk into an infinite pod, pick a map, and the party starts after ${I.COUNTDOWN} s (or press Quick Start).</p>
+  <div class="cols">${I.MODES.map(m=>`<div class="world"><img class="map" style="aspect-ratio:auto" src="img/map/inf-${esc(m.Id)}.webp" alt="${esc(m.MapName)}"><div class="wb"><h3>${esc(m.Name)}</h3><p class="small muted" style="margin:0">${esc(m.MapName)}. ${m.Sandbox?'Spawn any enemy with any HP; infinite money, the base can\'t fall, no rewards.':m.Id==='Air'?'Its own Air leaderboard and TOP AIR INF titles.':'The main Infinite leaderboard.'}</p></div></div>`).join('')}</div>
+  <h3>Rules</h3><ul><li>Extreme: ${D.match.EXTREME_HEALTH}× enemy HP and faster enemies.</li>
+  <li>Player EXP: ${fmt(D.playerLevel.INFINITE_XP_PER_WAVE)} for each wave cleared from wave ${D.playerLevel.MIN_WAVE}; ×${D.playerLevel.EXTREME_MULTIPLIER} on Extreme.</li>
+  <li>Season 1 of the leaderboard runs from 28 November to 29 December 2026. Each season's top 10 keep a SEASON WINNER or SEASON TOP 10 title.</li>
+  <li>The current top 10 on each board wear a TOP INF (or TOP AIR INF) title over their head and in chat.</li></ul></section>`;
+};
+V.trials=()=>`<section class="panel"><h1 class="pt">Trials</h1>${modeTabs('trials')}<p class="lede">Hard battles with a MEGA-RARE reward. Up to 4 players, ${D.trials[0]?.cd||50} s countdown, and you need the level shown to enter.</p>
+  <div class="cols">${D.trials.map(t=>{const d=t.drops[0],u=unitBy(d?.Id);return `<a class="world" href="#trial-${esc(t.id)}"><div class="wb"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">
+  <div style="width:110px;flex:none">${card(u,{href:false})}</div><div><h3>${esc(t.n)}</h3><p class="small muted" style="margin:0">${esc(t.map)} · level ${t.lv}+</p><p class="small" style="margin:4px 0 0">Boss: <b>${esc(t.bosses[0]?.Name||'-')}</b><br>Reward: <b>${esc(u?.n||d?.Name||'-')}</b> (once per player)</p></div></div></div></a>`}).join('')}</div></section>`;
+V.trialDetail=id=>{
+  const t=D.trials.find(x=>x.id===id);if(!t)return '<section class="panel"><p class="empty">Unknown trial.</p></section>';
+  const boss=t.bosses[0],u=unitBy(t.drops[0]?.Id);
+  const dlg=(title,lines)=>lines?.length?`<h3>${title}</h3><div class="dlg">${lines.map(l=>`<div class="line"><b>${esc(l.Speaker)}</b><span>${esc(l.Text)}</span></div>`).join('')}</div>`:'';
+  return `<section class="panel"><div class="split"><div><h1 class="pt">${esc(t.n)}</h1>${modeTabs('trials')}
+  <table><tbody><tr><td>Map</td><td><b>${esc(t.map)}</b></td></tr><tr><td>Level needed</td><td><b>${t.lv}</b></td></tr><tr><td>Players</td><td><b>Up to ${t.max||4}</b></td></tr><tr><td>Waves</td><td><b>${t.waves}</b></td></tr>
+  <tr><td>Boss</td><td><b>${esc(boss?.Name||'-')}</b>${boss?.Clones?` (splits into ${boss.Clones.Count} ${esc(boss.Clones.Name)}s with ${fmt(boss.Clones.Health)} HP each)`:''}</td></tr>
+  <tr><td>Boss HP</td><td><b>${fmt(boss?.Health)}</b> Normal, <b>${fmt(boss?.Health*t.ext)}</b> Extreme</td></tr>
+  <tr><td>More players</td><td>${t.ph.map((m,i)=>`${i+1}P ×${m}`).join(', ')} HP</td></tr>
+  <tr><td>First clear</td><td>${gems(t.rew.FirstClearGems)}</td></tr><tr><td>Later clears</td><td>${gems(t.rew.ClearGems)} (Extreme ×${t.rew.ExtremeMultiplier})</td></tr>
+  <tr><td>Enemies</td><td>${t.rl?'Random characters from the whole game, with a dark aura':'Drawn as themselves'}</td></tr></tbody></table></div>
+  <aside class="side"><div class="infobox"><div class="ih">Reward</div><div class="ipic">${card(u)}</div><dl><dt>Unit</dt><dd>${esc(u?.n||'-')}</dd><dt>Chance</dt><dd>${t.drops[0]?.Chance}% on a win</dd><dt>Limit</dt><dd>Once per player</dd></dl></div></aside></div></section>
+  <section class="panel tabbed"><span class="ptab">Dialogue</span><p class="muted">${t.after?`The conversation starts when the Normal / Extreme vote ends; wave 1 starts ${t.delay} s after it.`:'The conversation plays at the start while wave 1 runs.'}</p>
+  ${dlg('Start of the trial',t.intro)}${dlg('When the boss is beaten',t.outro)}${dlg('When the base falls',t.lose)}</section>
+  <section class="panel tabbed"><span class="ptab">Waves</span><h3 style="margin-top:0">Strongest enemy each wave (one player, Normal)</h3>${hpBars(t.hp)}</section>`;
+};
+V.shop=()=>{
+  const S=D.shop,packs=c=>S.PACKS.filter(p=>p.Currency===c);const icon={VIP:'pass-VIP',CloudDisplay:'pass-CloudDisplay',PodDisplay:'pass-PodDisplay',Speed3x:'pass-Speed3x'};
+  // (the in-game shop hides Star Pass Ultra too - HiddenInShop)
+  const passes=S.GAMEPASSES.filter(g=>!g.HiddenInShop&&g.Key!=='StarPassUltra');
+  return `<section class="panel"><h1 class="pt">Shop</h1>
+  <h2><img src="${IMG}vip.webp" alt="">Gamepasses</h2><div class="cols">${passes.map(g=>`<div class="ev pass"><div class="row" style="flex-wrap:nowrap">${icon[g.Key]?`<img src="${IMG}${icon[g.Key]}.webp" alt="" style="height:64px">`:''}<div><b>${esc(g.Name)}</b>${robux(g.Robux)}</div></div><ul class="small" style="margin:8px 0 12px;padding-left:18px">${(g.Perks||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+  ${g.GamepassId?`<a class="btn buy" href="https://www.roblox.com/game-pass/${encodeURIComponent(g.GamepassId)}" target="_blank" rel="noopener">Buy for R$ ${fmt(g.Robux)}</a>`:''}</div>`).join('')}</div>
+  ${S.FREE_GAMEPASS_WEEKENDS?`<p class="note"><b>Free Gamepass Weekends:</b> from Saturday 00:00 to Monday 00:00 UTC everyone gets every gamepass free, and the shop marks them FREE THIS WEEKEND.</p>`:''}
+  <div class="cols" style="margin-top:16px"><div><h2><img src="${IMG}gem.webp" alt="">Gems</h2><div class="packs">${packs('Gems').map(p=>`<div class="pack"><img src="${IMG}gem.webp" alt=""><div><b>${fmt(p.Gems)} gems</b>${p.Bonus?`<span class="chip feat">${esc(p.Bonus)}</span>`:''}</div>${buyGame(`Buy · R$ ${fmt(p.Robux)}`)}</div>`).join('')}</div></div>
+  <div><h2><img src="${IMG}gold.webp" alt="">Gold</h2><div class="packs">${packs('Gold').map(p=>`<div class="pack"><img src="${IMG}gold.webp" alt=""><div><b>${fmt(p.Gold)} gold</b>${p.Bonus?`<span class="chip feat">${esc(p.Bonus)}</span>`:''}</div>${buyGame(`Buy · R$ ${fmt(p.Robux)}`)}</div>`).join('')}</div></div></div>
+  <p class="note">Gems, gold and capsules are Roblox developer products, which can only be bought inside the game: their Buy buttons open the game on Roblox, where they're in the shop. Gamepasses open their Roblox page and can be bought right there.</p>
+  </section>
+  <section class="panel tabbed"><span class="ptab"><img src="${IMG}shop.webp" alt="">Capsules</span>
+  <div class="split"><div><p>A <b>${esc(D.capsule.name.replace(/\s*\[\+\]\s*/,'').toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()))}</b> opens into one Christmas skin. Buy them in the game from Shop → Capsules.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Tier</th><th>Skins</th><th class="n">Chance</th></tr></thead><tbody>${D.capsule.rates.map(r=>`<tr><td data-l="Tier"><b style="color:${esc(r.TextColor)}">${esc(r.Label)}</b></td><td data-l="Skins">${r.Rewards.map(x=>esc((D.skins.SKINS.find(s=>s.Id===x.Skin)||{}).Name||x.Skin||x.Unit||'?')).join(', ')}</td><td class="n" data-l="Chance">${(r.Weight/D.capsule.rates.reduce((a,b)=>a+b.Weight,0)*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Every skin is in Inventory → Skins once it's opened. <a href="#skins">See every skin</a>.</p></div>
+  <aside class="side"><div class="capmodels">${[['Capsule',"Christmas Capsule"],['CapsulePlus',"Christmas Capsule [+]"]].map(([id,n])=>`<figure><img src="img/c/${id}.webp" alt="${esc(n)}"><figcaption>${esc(n)}</figcaption></figure>`).join('')}</div>
+  <div class="packs" style="margin-top:12px">${D.capsule.products.slice().sort((a,b)=>a.Count-b.Count).map(p=>`<div class="pack"><img src="img/c/Capsule.webp" alt="" style="border-radius:8px"><div><b>${p.Count}× capsule${p.Count>1?'s':''}</b></div>${buyGame(`Buy · R$ ${fmt(p.Robux)}`)}</div>`).join('')}</div></aside></div></section>`;
+};
+function rewardText(r){if(!r)return '-';const p=[];if(r.Gems)p.push(gems(r.Gems));if(r.Gold)p.push(gold(r.Gold));if(r.Unit)p.push(mini(unitBy(r.Unit)));if(r.Skin)p.push(esc((D.skins.SKINS.find(s=>s.Id===r.Skin)||{}).Name||r.Skin));if(r.Item)p.push(esc(r.Item));if(r.Title)p.push(esc(r.Title));
+  for(const [k,v] of Object.entries(r))if(!['Gems','Gold','Unit','Skin','Item','Title'].includes(k))p.push(esc(k)+(v===true?'':' '+esc(v)));return p.join(' + ')}
+V.events=()=>`<section class="panel"><h1 class="pt">Events</h1><p class="lede">Admin abuse events run in every lobby server at once. The bar at the top of the screen shows the one that's on.</p>
+  <div class="cols">${D.events.map(e=>`<div class="ev" style="--c:${esc(e.col)}"><b>${esc(e.n)}</b><span class="small">${esc(e.msg||'')}</span>
+  <p class="small muted" style="margin:6px 0 0">${e.dur?`Lasts ${e.dur.map(s=>s>=60?(s/60)+' min':s+' s').join(' / ')}.`:''} ${e.caps?'Most you can get: '+Object.entries(e.caps).map(([k,v])=>`${v} ${k.toLowerCase()}`).join(', ')+'.':''}</p></div>`).join('')}</div></section>
+  <section class="panel tabbed"><span class="ptab">Challenge modifiers</span><p>A match started while a challenge is on keeps its twist to the end and pays <b>${D.challenge.REWARD_MULT}×</b> gems, gold and EXP when you win (unit drops aren't multiplied).</p>
+  <table class="stack"><thead><tr><th>Challenge</th><th>What it does</th></tr></thead><tbody>${D.challenge.KINDS.map(k=>`<tr><td data-l="Challenge"><b>${esc(k.Name)}</b></td><td data-l="Effect">${esc(k.Desc)}</td></tr>`).join('')}</tbody></table>
+  ${D.goal?`<h3>Community Kill Goal</h3><p>Every server works together to kill a set number of enemies in ${D.goal.MINUTES} minutes (${D.goal.TARGETS.map(fmt).join(' / ')}). Kills in matches count live.</p>`:''}</section>
+  ${D.gifts?.ENABLED?`<section class="panel tabbed"><span class="ptab">Christmas gifts</span><div class="grid" style="max-width:480px">${[D.gifts.GEM_GIFT,D.gifts.GOLD_GIFT,D.gifts.DAILY_GIFT].map(id=>cell(unitBy(id))).join('')}</div>
+  <p class="note">Christmas Gift III is in the gem banner's 5★ rotation, Christmas Gift is on the gold banner and Christmas Gift II comes from the daily Christmas tasks. They can be opened from ${esc(new Date(D.gifts.OPEN_AT).toLocaleDateString([], {day:'numeric',month:'long',year:'numeric'}))}.</p></section>`:''}
+  <section class="panel tabbed"><span class="ptab">Free Gamepass Weekends</span><p>Every weekend, from Saturday 00:00 to Monday 00:00 UTC, everyone gets every gamepass for free.</p></section>`;
+V.progress=()=>{
+  const P=D.playerLevel;let cum=0;
+  return `<section class="panel"><h1 class="pt">Progression</h1><div class="cols">
+  <div><h2>Player level</h2><p class="muted">EXP comes from story clears and Infinite waves. Losing gives ×${P.LOSS_MULTIPLIER}, Extreme ×${P.EXTREME_MULTIPLIER} and weekends ×${P.WEEKEND_MULTIPLIER}.</p>
+  <div class="tw" style="max-height:380px;overflow:auto"><table><thead><tr><th class="n">Level</th><th class="n">EXP to next</th><th class="n">Total EXP</th></tr></thead><tbody>${P.XP_TO_NEXT.slice(0,120).map((x,i)=>{cum+=x||0;return `<tr><td class="n">${i}</td><td class="n">${fmt(x)}</td><td class="n">${fmt(cum)}</td></tr>`}).join('')}</tbody></table></div></div>
+  <div><h2>Level ranks</h2><table><tbody>${D.ranks.map(r=>`<tr><td><span class="rk"><img src="img/ui/rank-${esc(r.Name.replace(/[^A-Za-z0-9]+/g,'_'))}.png" alt="">${esc(r.Name)}</span></td><td class="n">level ${r.MinLevel}+</td></tr>`).join('')}</tbody></table>
+  <h3>Hotbar slots</h3><p>${D.inv.BASE_EQUIP_SLOTS} to start, one more at level ${D.inv.EQUIP_SLOT_LEVELS.join(', ')}.</p>
+  <h3>Daily reward</h3><div class="row">${D.daily.REWARDS.map((g,i)=>`<span class="chip">Day ${i+1}: ${gems(g)}</span>`).join('')}</div><p class="note">Claim it once every 24 hours. VIP doubles it.</p></div></div></section>
+  <section class="panel tabbed"><span class="ptab"><img src="${IMG}tasks.webp" alt="">Tasks</span><div class="cols"><div><h3 style="margin-top:0">Daily tasks</h3><table><tbody>${D.tasks.Daily.map(t=>`<tr><td>${esc(t.Format.replace('%d/',''))}</td><td class="n">${gems(t.Reward)}</td></tr>`).join('')}</tbody></table></div>
+  <div><h3 style="margin-top:0">Tasks</h3><table><tbody>${D.tasks.Normal.map(t=>`<tr><td>${esc({Level:'Reach the next player level',Damage:'Deal damage',Wave:'Beat Infinite Mode waves',Collect:'Collect units',Evolve:'Evolve units'}[t.Id]||t.Id)}</td><td class="n">${gems(t.Reward)}</td></tr>`).join('')}</tbody></table></div></div></section>
+  <section class="panel tabbed"><span class="ptab">Unit levels</span><div class="cols"><div><p>Units level up to ${D.lvl.MAX_LEVEL} by feeding them other units (up to ${D.lvl.MAX_FODDER_PER_FEED} at a time). Each level adds ${Math.round(D.inv.DAMAGE_PER_LEVEL*100)}% damage. Copies of the same unit give ×${D.lvl.SAME_UNIT_MULTIPLIER} EXP.</p>
+  <p>Inventory: ${D.inv.START_UNITS} spaces to start, +${D.inv.SPACE_STEP} for ${gems(D.inv.SPACE_COST)}, up to ${D.inv.MAX_UNITS}.</p></div>
+  <div><h3 style="margin-top:0">EXP units</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.entries(D.lvl.EXP_UNIT_XP).map(([id,x])=>cell(unitBy(id),`${fmt(x)} EXP`)).join('')}</div></div></div></section>
+  <section class="panel tabbed" id="freebies"><span class="ptab">Codes &amp; free rewards</span><div class="cols">
+  <div><h3 style="margin-top:0">Codes</h3><p>Type codes into the code box in Settings. You have to be in the game's Roblox group, <b>Top Tiers Gamess</b>, to use them. Each code works once per player, and capitals and spaces don't matter.</p><p><a class="btn" href="#codes"><img src="img/ui/gift-blue.png" alt="">See the working codes</a></p></div>
+  <div><h3 style="margin-top:0" class="row"><img src="${IMG}youtube.webp" alt="" style="height:24px">YouTube reward</h3><p>Subscribe to the game's YouTube channel, make your subscriptions public, then paste your own channel link into the YouTube box in Settings for ${gems(1000)} and the <b>Broom</b> mount. Once per Roblox account and once per YouTube channel.</p></div>
+  <div><h3 style="margin-top:0">AFK Time Chamber</h3><p>Stand in the Time Chamber to earn up to ${gems(D.timeChamber.GEMS_PER_DAY)} and ${gold(D.timeChamber.GOLD_PER_DAY)} a day. VIP earns ×${D.timeChamber.BOOST}.</p></div></div></section>`;
+};
+const WNAME=id=>D.stories.find(x=>x.id===id)?.n||id;
+const TNAME=id=>D.trials.find(x=>x.id===id)?.n||id;
+const actsStr=a=>{if(a.length===1)return 'act '+a[0];const run=a.every((v,k)=>k===0||v===a[k-1]+1);return 'acts '+(run?a[0]+'–'+a[a.length-1]:a.join(', '))};
+const span=(a,b,f=fmt)=>a===b?f(a):`${f(a)}–${f(b)}`;
+function enemySpeed(e){const sp=e.t.map(t=>D.enemies[t]?.Speed).filter(x=>x!=null);return sp.length?'×'+span(Math.min(...sp),Math.max(...sp),x=>x):'-'}
+function enemyMoney(e){const rs=e.t.map(t=>D.enemies[t]?.Reward).filter(Boolean);if(!rs.length)return '-';const a=Math.min(...rs.map(r=>r[0])),b=Math.max(...rs.map(r=>r[1]));return `<span class="cur cash"><img src="${IMG}cash.webp" alt="cash">${span(a,b)}</span>`}
+function enemyCard(e){
+  const where=[...Object.entries(e.w).map(([w,a])=>`<a href="#story-${esc(w)}">${esc(WNAME(w))}</a> <span class="muted">${actsStr(a)}</span>`),e.tr?`<a href="#trial-${esc(e.tr)}">${esc(TNAME(e.tr))}</a>`:'',e.inf?`<a href="#infinite">Infinite</a>${e.inf==='b'?' <span class="muted">boss</span>':''}`:''].filter(Boolean);
+  const keys=[...Object.keys(e.w),e.tr?'trials':'',e.inf?'infinite':''].filter(Boolean).join(' ');
+  return `<div class="enemy" data-w="${esc(keys)}" data-n="${esc(e.n.toLowerCase())}">${bimg(e.m,'eface')||'<span class="eface"></span>'}<div><b>${esc(e.n)}</b>${e.lb?`<span class="chip ${e.lb==='Boss'?'boss':'mini'}">${esc(e.lb)}</span>`:''}
+  <div class="etypes">${e.t.filter(t=>t!=='Boss').map(t=>`<span class="chip">${esc(D.enemies[t]?.Title||t)}</span>`).join('')}</div>
+  <dl class="estats"><div><dt>HP</dt><dd>${e.hp?span(e.hp[0],e.hp[1]):'Grows each wave'}</dd></div><div><dt>Speed</dt><dd>${enemySpeed(e)}</dd></div><div><dt>Kill money</dt><dd>${enemyMoney(e)}</dd></div></dl>
+  <p class="small ewhere">${where.join(' · ')}</p></div></div>`;
+}
+V.enemies=()=>{const L=D.enemyList,worlds=[...D.stories.map(x=>[x.id,x.n]),['trials','Trials'],['infinite','Infinite']];
+  return `<section class="panel"><h1 class="pt">Enemies</h1><p class="lede">All ${L.length} enemies: where they show up, their HP on Normal, how fast they walk and the money they drop. Extreme has ${D.match.STORY_EXTREME_HEALTH}× HP in story.</p>
+  <div class="efil"><input id="eq" type="search" placeholder="Search enemies" autocomplete="off" aria-label="Search enemies"><div class="seg wrap" id="ew"><button data-w="" class="on">All</button>${worlds.map(([id,n])=>`<button data-w="${esc(id)}">${esc(n)}</button>`).join('')}</div></div>
+  <div class="enemies" id="elist">${L.map(enemyCard).join('')}</div><p class="empty" id="enone" hidden>No enemy matches.</p></section>
+  <section class="panel tabbed"><span class="ptab"><img src="${IMG}sword.webp" alt="">Enemy types</span><p class="muted" style="margin-top:0">Every wave mixes these types. Kill money is split between all the players in the match.</p>
+  <div class="tw"><table class="stack"><thead><tr><th>Type</th><th class="n">Speed</th><th class="n">HP</th><th class="n">Kill money</th><th>Notes</th></tr></thead><tbody>
+  ${Object.entries(D.enemies).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,e])=>`<tr><td data-l="Type"><b>${esc(e.Title||k)}</b></td><td class="n" data-l="Speed">×${e.Speed}</td><td class="n" data-l="HP">${e.HealthMultiplier?'×'+e.HealthMultiplier:'-'}</td><td class="n" data-l="Kill money">${e.Reward?`<span class="cur cash"><img src="${IMG}cash.webp" alt="cash">${e.Reward[0]===e.Reward[1]?fmt(e.Reward[0]):e.Reward.map(fmt).join('-')}</span>`:'-'}</td><td data-l="Notes">${[e.Air?'Flies: only hill units and some AoE hit it':'',e.Powerful?`Powerful ${e.Powerful}: only units upgraded at least ${e.Powerful===2?'twice':'once'} can hurt it`:'',e.Cloner?'Splits into clones when it dies':'',e.Scale?`Bigger (×${e.Scale})`:'',k==='Decelerate'?'Slows units nearby':'',k==='Explosive'?'Stuns units near it when it dies':'',k==='Regenerator'?'Heals over time':''].filter(Boolean).join('. ')||'-'}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Every match starts you with ${cash(D.match.START_MONEY)}, and you can place up to ${D.match.PLACEMENT_LIMIT} of the same unit.</p></section>`;};
+V.cosmetics=()=>{
+  const src=m=>{const s=D.stories.find(x=>x.id===m.Story);return s?`Beat <a href="#story-${esc(s.id)}">${esc(s.n)}</a> act 6, then claim it in Tasks`:m.Id===D.vip.MOUNT?'VIP gamepass':({Nimbus:'A code reward',Broom:'The YouTube reward in Settings'})[m.Id]||'-'};
+  return `<section class="panel"><h1 class="pt">Mounts &amp; Emotes</h1><div class="cols"><div><h2><img src="${IMG}emotes.webp" alt="">Mounts</h2>
+  <table class="stack"><thead><tr><th>Mount</th><th>How to get</th></tr></thead><tbody>${D.mounts.slice().sort((a,b)=>(a.Order||99)-(b.Order||99)).map(m=>{const s=D.stories.find(x=>x.id===m.Story);return `<tr><td data-l="Mount"><div class="row" style="flex-wrap:nowrap"><img src="img/m/${esc(m.Id)}.webp" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--frame)" loading="lazy"><b>${esc(m.Name)}</b></div></td><td data-l="How to get">${src(m)}</td></tr>`}).join('')}</tbody></table>
+  <p class="note">Mounts are worn from the Emotes menu.</p></div>
+  <div><h2><img src="${IMG}shop.webp" alt="">Emote Shop</h2><p class="muted">${D.emotes.STOCK_SIZE} emotes are for sale at a time, and the stock changes every hour.</p>
+  <table><tbody>${D.emotes.List.slice().sort((a,b)=>a.Order-b.Order).map(e=>`<tr><td>${esc(e.Name)}</td><td class="n">${D.emotes.CURRENCY==='Gold'?gold(e.Price):gems(e.Price)}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+};
+V.updates=()=>{
+  const sec=(h,l)=>`<h2>${h}:</h2><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  return `<section class="panel notes"><h1 class="pt">${esc(D.meta.version)} (Mini Update)</h1>
+  ${sec('New Features',['You can now choose which infinite map you want to play on (Regular, Air or Sandbox).','New Air Infinite mode on Snowy Town, with its own leaderboard and TOP AIR INF titles.','Sandbox mode now has its own map.','Added a Trade Hub portal by the farming sign. The Trade Hub is also in the Warp menu.','The party leader can now Quick Start a trial.','You can now wear multiple titles at the same time.'])}
+  ${sec('Events',['New admin abuse events: Gem Rain, Gold Meteor Shower, Santa\'s Sleigh, Snowball Fight, Weather Storm, Gem Piñata and Unit Rain.','New Challenge Modifiers: matches started during a challenge get a twist (Double Health, 3-Star Units Only or Speedy Enemies) for 3x rewards.'])}
+  ${sec('Others',['Trial 1, 2 and 3 dialogues now play like the original game','Gamepasses you own are now saved to your data, so you keep them in future versions of the game.','Your shoulder, cloud and pod unit displays now fit your avatar\'s body type','Luffy (4th Gear) now stands on the cloud and in the pod, with his own idle animation.','Unit AoE now matches the original game.','The unit card now shows each unit\'s attack type.','Hide Unit VFX and Mute Unit SFX now work for every unit.','Potato Mode now keeps the attack range indicators.'])}
+  ${sec('Bug Fixes',['Fixed not being able to place ground units on Snowy Town.','Units can no longer be placed inside props and decorations.','Fixed the trial dialogues box blocking the Upgrade, Sell and Ability buttons.','Fixed unit actions sometimes not working for the rest of a match.','Fixed the level tag over players\' heads showing nothing or disappearing.','Fixed Akaza\'s and Usopp\'s models, and the lobby units now match their in-game look.'])}
+  <h2>New Evolutions:</h2><ul><li>Akatsuki Sasuke → Sasuke (Eternal)</li><li>Nami TS → Nami (Wano)</li></ul>
+  <div class="evos" style="margin:6px 0 4px">${recipe('Sasuke4',D.evo.Sasuke4)}${recipe('NamiTS',D.evo.NamiTS)}</div>
+  <h2>New <a href="#units">Units</a>:</h2><div class="grid" style="max-width:150px">${cell(unitBy('Obito'))}</div></section>`;
+};
+
+/* ---------------- codes, socials, tier list ---------------- */
+const SOC={yt:{url:'https://youtube.com/@allstaruniversaldefense',name:'anime universal',handle:'@allstaruniversaldefense'},dc:{url:'https://discord.gg/jvTte9QGPY',name:'All-star Universe',handle:'discord.gg/jvTte9QGPY'}};
+const YT_SVG='<svg class="logo" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>';
+const DC_SVG='<svg class="logo" viewBox="0 0 28 20" aria-hidden="true"><rect x="2.5" width="23" height="20" rx="5" fill="#5865f2"/><path transform="translate(6.3 4.2) scale(.121)" fill="#fff" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg>';
+const socialCard=k=>{const x=SOC[k];return `<a class="social" href="${x.url}" target="_blank" rel="noopener">${k==='yt'?YT_SVG:DC_SVG}<span><b>${esc(x.name)}</b><small>${esc(x.handle)}</small></span></a>`};
+const dateStr=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'});
+function rewardBits(r){const out=[];if(r.Gems)out.push(gems(r.Gems));if(r.Gold)out.push(gold(r.Gold));
+  for(const [id,n] of Object.entries(r.Units||{}))out.push(`<span class="rw">${n}× ${mini(unitBy(id))}</span>`);
+  for(const id of r.Mounts||[]){const m=D.mounts.find(x=>x.Id===id);out.push(`<span class="rw"><img class="face" src="img/m/${esc(id)}.webp" alt="">${esc(m?m.Name:id)} mount</span>`)}
+  return out.join('')}
+V.codes=()=>{const C=D.codes,next=C.goals.find(g=>g.likes>C.likes);
+  return `<section class="panel"><h1 class="pt">Codes</h1>
+  <p class="lede">Type a code into the code box in <b>Settings</b>. You have to be in the game's Roblox group, <b>Top Tiers Gamess</b>, to use codes. Each code works once per player, and capitals and spaces don't matter.</p>
+  <h2>Working codes</h2><div class="codes">${C.active.map(x=>`<div class="code"><div class="cl"><code>${esc(x.c)}</code><button class="btn" data-copy="${esc(x.c)}">Copy</button></div><div class="cr">${rewardBits(x.r)}</div><span class="muted small">Added ${esc(dateStr(x.at))}</span></div>`).join('')}</div>
+  <h2 style="margin-top:22px">Like goals</h2><p style="margin-top:0">Every 1,000 likes on the game opens a new code, shown on the like-goal sign in the lobby.${next?` The game had ${fmt(C.likes)} likes on ${esc(dateStr(C.checked))}, so the next code opens at <b>${fmt(next.likes)}</b>.`:''}</p>
+  <div class="tw"><table class="stack"><thead><tr><th class="n">Likes</th><th>Code</th><th>Reward</th></tr></thead><tbody>${C.goals.map(g=>`<tr class="${g.likes<=C.likes?'':'locked'}"><td class="n" data-l="Likes">${fmt(g.likes)}</td><td data-l="Code">${g.c&&g.likes<=C.likes?`<code>${esc(g.c)}</code>`:'Opens at the goal'}</td><td data-l="Reward"><div class="cr">${rewardBits(g.r)}</div></td></tr>`).join('')}</tbody></table></div>
+  <h2 style="margin-top:22px">Expired codes</h2><div class="tw"><table class="stack"><thead><tr><th>Code</th><th>Reward</th></tr></thead><tbody>${C.expired.map(x=>`<tr><td data-l="Code"><code>${esc(x.c)}</code></td><td data-l="Reward"><div class="cr">${rewardBits(x.r)}</div></td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Read from the game's live code list on ${esc(dateStr(C.checked))}. New codes come out on our <a href="#socials">YouTube</a>.</p></section>`};
+V.socials=()=>`<section class="panel"><h1 class="pt">Socials</h1><div class="socials">${socialCard('yt')}${socialCard('dc')}</div></section>`;
+/* tier list maker: state lives in this browser (localStorage) */
+const TL_COLORS=['#ff7f7f','#ffbf7f','#ffdf7f','#ffff7f','#bfff7f','#7fff7f','#7fffff','#7fbfff','#bf7fff','#ff7fdf','#cfcfcf'];
+const TL_DEFAULT=()=>({title:'My tier list',tiers:[['SSS',8],['SS',9],['S',0],['A',1],['B',2],['C',3],['D',4]].map(([n,c])=>({n,c:TL_COLORS[c],u:[]}))});
+const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.3 7.3 0 0 0-1.69-.98l-.38-2.65A.49.49 0 0 0 14 2h-4a.49.49 0 0 0-.49.42l-.38 2.65c-.61.25-1.17.58-1.69.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>';
+const CHEV=up=>`<svg viewBox="0 0 22 14" aria-hidden="true"><path d="${up?'M2 12 11 3l9 9':'M2 2l9 9 9-9'}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function tlState(){const x=store.get('tierlist2',null);return x&&Array.isArray(x.tiers)&&x.tiers.length?x:TL_DEFAULT()}
+let tlUndo=null;
+const tlSave=x=>store.set('tierlist2',x);
+const TL_UNITS=()=>D.units.filter(u=>u.id!=='Capsule'&&u.id!=='CapsulePlus').sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n));
+const tlIcon=id=>{const u=unitBy(id);return u?`<div class="tli r${Math.max(u.r,2)}" data-id="${esc(u.id)}" title="${esc(u.n)}"><img src="img/u/${esc(u.id)}.webp" alt="${esc(u.n)}" draggable="false"></div>`:''};
+V.tierlist=()=>`<section class="panel"><h1 class="pt">Tier list maker</h1><p class="lede">Drag units into the tiers, or tap a unit and then tap a tier. The gear changes a row's name and colour or adds rows; the arrows move it. Add as many tiers as you like. Your list stays saved in this browser.</p>
+  <div class="tlbar"><input id="tltitle" maxlength="60" aria-label="Tier list title"><button class="btn" id="tladd">+ Add tier</button><button class="btn" id="tlreset">Reset to SSS-D</button><button class="btn" id="tlclear">Clear</button><button class="btn" id="tlundo" hidden>Undo</button><button class="btn buy" id="tldl">Download image</button></div>
+  <div class="tl" id="tl"></div>
+  <div class="tlpool" id="tlpoolbox"><div class="tlpf"><input id="tlq" type="search" placeholder="Search units" autocomplete="off" aria-label="Search units"><div class="seg" id="tlr">${[5,4,3,2].map(r=>`<button data-r="${r}">${r}★</button>`).join('')}</div></div><div class="tlgrid" id="tlpool"></div></div>
+  <div class="tlset" id="tlset" hidden><div class="tlsetbox" role="dialog" aria-modal="true" aria-labelledby="tlseth"><h2 id="tlseth">Row settings</h2>
+  <label class="small muted" for="tlsetname">Label</label><textarea id="tlsetname" maxlength="40"></textarea>
+  <div class="swatches" id="tlsw">${TL_COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
+  <div class="setbtns"><button class="btn" data-set="del">Delete row</button><button class="btn" data-set="clear">Clear row images</button><button class="btn" data-set="above">Add a row above</button><button class="btn" data-set="below">Add a row below</button></div>
+  <p style="margin:12px 0 0;text-align:right"><button class="btn" data-set="close">Done</button></p></div></div>
+  <div class="tlout" id="tlout" hidden><div class="tloutbox"><img id="tlimg" alt="Your tier list"><p class="small">Press and hold (or right-click) the picture to save it.</p><button class="btn" id="tlclose">Close</button></div></div></section>`;
+function tlRender(){
+  const x=tlState(),el=document.getElementById('tl');if(!el)return;
+  const t=document.getElementById('tltitle');if(document.activeElement!==t)t.value=x.title||'';
+  el.innerHTML=x.tiers.map((tr,i)=>`<div class="tlrow"><div class="tlname" style="background:${esc(tr.c)}"><span contenteditable="true" spellcheck="false" data-name="${i}">${esc(tr.n)}</span></div><div class="tldrop" data-tier="${i}">${tr.u.map(tlIcon).join('')}</div><div class="tlside"><button class="gear" data-act="set" data-i="${i}" title="Row settings" aria-label="Row settings">${GEAR}</button><div class="arrows"><button data-act="up" data-i="${i}" title="Move up" aria-label="Move row up">${CHEV(true)}</button><button data-act="down" data-i="${i}" title="Move down" aria-label="Move row down">${CHEV(false)}</button></div></div></div>`).join('');
+  const used=new Set(x.tiers.flatMap(tr=>tr.u)),q=(document.getElementById('tlq').value||'').trim().toLowerCase(),rs=[...document.querySelectorAll('#tlr button.on')].map(b=>+b.dataset.r);
+  const pool=TL_UNITS().filter(u=>!used.has(u.id)&&(!q||u.n.toLowerCase().includes(q))&&(!rs.length||rs.includes(Math.max(u.r,2))));
+  document.getElementById('tlpool').innerHTML=pool.map(u=>tlIcon(u.id)).join('')||'<p class="muted small" style="margin:6px">No units left here.</p>';
+}
+function tlMove(id,tier,before){const x=tlState();for(const tr of x.tiers)tr.u=tr.u.filter(v=>v!==id);
+  if(tier!=null&&x.tiers[tier]){const a=x.tiers[tier].u,k=before?a.indexOf(before):-1;if(k>=0)a.splice(k,0,id);else a.push(id)}tlSave(x);tlRender()}
+function tlDropTarget(cx,cy){const hit=document.elementFromPoint(cx,cy);if(!hit)return null;
+  const drop=hit.closest('.tldrop');if(drop){const icon=hit.closest('.tli');let before=null;if(icon){const r=icon.getBoundingClientRect();before=cx<r.left+r.width/2?icon.dataset.id:(icon.nextElementSibling?.dataset.id||null)}return {tier:+drop.dataset.tier,before}}
+  if(hit.closest('#tlpoolbox'))return {tier:null,before:null};return null}
+async function tlImage(){
+  const x=tlState(),W=1200,LW=150,IS=96,G=2,PAD=18,TH=74,per=Math.floor((W-PAD*2-LW-G)/(IS+G));
+  const rows=x.tiers.map(tr=>Math.max(1,Math.ceil(tr.u.length/per)));const H=TH+rows.reduce((a,r)=>a+r*(IS+G)+G,0)+(x.tiers.length-1)*2+PAD+34;
+  const ids=[...new Set(x.tiers.flatMap(tr=>tr.u))];
+  const pics=Object.fromEntries(await Promise.all(ids.map(id=>new Promise(res=>{const im=new Image();im.onload=()=>res([id,im]);im.onerror=()=>res([id,null]);im.src='img/u/'+id+'.webp'}))));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textBaseline='middle';g.font='700 36px Fredoka, sans-serif';g.fillText(x.title||'Tier list',PAD,TH/2+2,W-PAD*2);
+  let y=TH;const RB={2:'#a7b6bd',3:'#f0aa00',4:'#c81e1e'};
+  x.tiers.forEach((tr,i)=>{const h=rows[i]*(IS+G)+G;g.fillStyle=tr.c;g.fillRect(PAD,y,LW,h);g.fillStyle='#1a1a17';g.fillRect(PAD+LW,y,W-PAD*2-LW,h);
+    g.fillStyle='#333';let fs=30;g.font=`${fs}px Arial, sans-serif`;while(g.measureText(tr.n).width>LW-16&&fs>12){fs-=2;g.font=`${fs}px Arial, sans-serif`}
+    g.textAlign='center';g.fillText(tr.n,PAD+LW/2,y+h/2);g.textAlign='left';
+    tr.u.forEach((id,k)=>{const u=unitBy(id),px=PAD+LW+G+(k%per)*(IS+G),py=y+G+Math.floor(k/per)*(IS+G);
+      if(u&&u.r>=5){const gr=g.createLinearGradient(px,py,px+IS,py+IS);['#ff3b3b','#ffb03b','#fff03b','#3bff6b','#3bc8ff','#8b3bff','#ff3bd5'].forEach((col,n,a)=>gr.addColorStop(n/(a.length-1),col));g.fillStyle=gr}else g.fillStyle=RB[Math.max(u?.r||2,2)]||'#a7b6bd';
+      g.fillRect(px,py,IS,IS);if(pics[id])g.drawImage(pics[id],px+3,py+3,IS-6,IS-6)});
+    y+=h+2});
+  g.fillStyle='#ffffffa0';g.font='600 16px "Source Sans 3", sans-serif';g.fillText('Anime Star Tower Defense Wiki',PAD,H-20);
+  return new Promise(res=>c.toBlob(res,'image/png'));
+}
+function tlBind(){
+  const panel=document.querySelector('#app .panel');if(!panel)return;tlRender();
+  let setI=-1;const dlg=document.getElementById('tlset');
+  const openSet=i=>{setI=i;const x=tlState();document.getElementById('tlsetname').value=x.tiers[i].n;document.querySelectorAll('#tlsw button').forEach(b=>b.classList.toggle('on',b.dataset.c===x.tiers[i].c));dlg.hidden=false;document.getElementById('tlsetname').focus()};
+  window.openSet=openSet;
+  dlg.addEventListener('click',e=>{const x=tlState();if(setI<0||!x.tiers[setI])return;
+    const c=e.target.closest('[data-c]');if(c){x.tiers[setI].c=c.dataset.c;tlSave(x);tlRender();document.querySelectorAll('#tlsw button').forEach(b=>b.classList.toggle('on',b===c));return}
+    const b=e.target.closest('[data-set]');if(!b){if(e.target===dlg)dlg.hidden=true;return}
+    const a=b.dataset.set;
+    if(a==='del'&&x.tiers.length>1){x.tiers.splice(setI,1);dlg.hidden=true}
+    if(a==='clear')x.tiers[setI].u=[];
+    if(a==='above'||a==='below'){x.tiers.splice(setI+(a==='below'?1:0),0,{n:'New',c:TL_COLORS[(x.tiers.length+2)%TL_COLORS.length],u:[]});if(a==='above')setI++}
+    if(a==='close')dlg.hidden=true;
+    tlSave(x);tlRender()});
+  document.getElementById('tlsetname').addEventListener('input',e=>{const x=tlState();if(!x.tiers[setI])return;x.tiers[setI].n=e.target.value.trim().slice(0,40)||'?';tlSave(x);tlRender()});
+  dlg.addEventListener('keydown',e=>{if(e.key==='Escape')dlg.hidden=true});
+  let sel=null,drag=null;
+  const setSel=id=>{sel=id;panel.querySelectorAll('.tli').forEach(e=>e.classList.toggle('sel',e.dataset.id===id))};
+  panel.addEventListener('pointerdown',e=>{const icon=e.target.closest('.tli');if(!icon||e.button>0)return;
+    if(e.pointerType==='touch')return; // touch: tap to pick, tap to drop (keeps scrolling free)
+    e.preventDefault();drag={id:icon.dataset.id,x:e.clientX,y:e.clientY,el:icon,on:false,ghost:null};
+    const move=ev=>{if(!drag)return;if(!drag.on&&Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>6){drag.on=true;drag.el.classList.add('drag');drag.ghost=drag.el.cloneNode(true);drag.ghost.className='tli tlghost '+[...drag.el.classList].filter(c=>/^r\d$/.test(c)).join(' ');document.body.appendChild(drag.ghost)}
+      if(drag.on){drag.ghost.style.left=ev.clientX+'px';drag.ghost.style.top=ev.clientY+'px';panel.querySelectorAll('.over').forEach(o=>o.classList.remove('over'));const t=tlDropTarget(ev.clientX,ev.clientY);if(t)(t.tier!=null?panel.querySelector(`.tldrop[data-tier="${t.tier}"]`):document.getElementById('tlpoolbox'))?.classList.add('over')}};
+    const up=ev=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(!drag)return;const d=drag;drag=null;
+      panel.querySelectorAll('.over').forEach(o=>o.classList.remove('over'));
+      if(d.on){d.ghost.remove();d.el.classList.remove('drag');const t=tlDropTarget(ev.clientX,ev.clientY);if(t&&t.before!==d.id)tlMove(d.id,t.tier,t.before);setSel(null)}
+      else setSel(sel===d.id?null:d.id)};
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)});
+  panel.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-act]');if(b){const x=tlState(),i=+b.dataset.i,a=b.dataset.act;
+      if(a==='up'&&i>0)[x.tiers[i-1],x.tiers[i]]=[x.tiers[i],x.tiers[i-1]];
+      if(a==='down'&&i<x.tiers.length-1)[x.tiers[i+1],x.tiers[i]]=[x.tiers[i],x.tiers[i+1]];
+      if(a==='set'){openSet(i);return}
+      tlSave(x);tlRender();return}
+    const icon=e.target.closest('.tli');
+    if(e.pointerType==='touch'||(e.detail===0&&icon)){/* touch / keyboard tap picks a unit */}
+    if(icon&&(e.pointerType==='touch'||e.detail===0)){if(sel&&sel!==icon.dataset.id&&icon.closest('.tldrop')){tlMove(sel,+icon.closest('.tldrop').dataset.tier,icon.dataset.id);setSel(null)}else setSel(sel===icon.dataset.id?null:icon.dataset.id);return}
+    if(sel&&!icon){const drop=e.target.closest('.tldrop');if(drop){tlMove(sel,+drop.dataset.tier,null);setSel(null);return}if(e.target.closest('#tlpoolbox')){tlMove(sel,null,null);setSel(null)}}
+  });
+  panel.addEventListener('input',e=>{const n=e.target.closest('[data-name]');if(n){const x=tlState();x.tiers[+n.dataset.name].n=n.textContent.trim().slice(0,24)||'?';tlSave(x)}});
+  panel.addEventListener('keydown',e=>{if(e.target.closest('[data-name]')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+  panel.addEventListener('focusout',e=>{if(e.target.closest('[data-name]'))tlRender()});
+  document.getElementById('tltitle').addEventListener('input',e=>{const x=tlState();x.title=e.target.value.slice(0,60);tlSave(x)});
+  document.getElementById('tladd').addEventListener('click',()=>{const x=tlState();const used=new Set(x.tiers.map(t=>t.n));const next=['E','F','SSS+','EX','?'].find(n=>!used.has(n))||'New';x.tiers.push({n:next,c:TL_COLORS[(x.tiers.length+3)%TL_COLORS.length],u:[]});tlSave(x);tlRender();document.querySelector('.tlrow:last-child')?.scrollIntoView({block:'nearest'})});
+  document.getElementById('tlreset').addEventListener('click',()=>{const x=tlState();tlUndo=JSON.parse(JSON.stringify(x));const d=TL_DEFAULT();d.title=x.title;tlSave(d);tlRender();document.getElementById('tlundo').hidden=false});
+  document.getElementById('tlclear').addEventListener('click',()=>{const x=tlState();tlUndo=JSON.parse(JSON.stringify(x));x.tiers.forEach(tr=>tr.u=[]);tlSave(x);tlRender();document.getElementById('tlundo').hidden=false});
+  document.getElementById('tlundo').addEventListener('click',e=>{if(tlUndo){tlSave(tlUndo);tlUndo=null;tlRender()}e.currentTarget.hidden=true});
+  document.getElementById('tlq').addEventListener('input',tlRender);
+  document.querySelectorAll('#tlr button').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('on');tlRender()}));
+  document.getElementById('tlclose').addEventListener('click',()=>{document.getElementById('tlout').hidden=true});
+  document.getElementById('tldl').addEventListener('click',async e=>{const btn=e.currentTarget,label=btn.textContent;btn.disabled=true;btn.textContent='Making the picture...';
+    try{const blob=await tlImage();let saved=false;
+      if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){try{await dl.save({filename:'astd-tier-list.png',data:blob});saved=true}catch(err){if(err&&err.code==='declined')saved=true}}}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='astd-tier-list.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);saved=true}
+      if(!saved){const im=document.getElementById('tlimg');im.src=URL.createObjectURL(blob);document.getElementById('tlout').hidden=false}}
+    finally{btn.disabled=false;btn.textContent=label}});
+}
+
+/* ---------------- router ---------------- */
+const SECTION={units:'units',evolutions:'units',skins:'units',story:'modes',infinite:'modes',trials:'modes',banners:'banners',shop:'shop',events:'events',progress:'progress',cosmetics:'cosmetics',enemies:'enemies',updates:'updates',codes:'codes',tierlist:'tierlist',socials:'socials'};
+function route(){
+  const h=(location.hash||'#home').slice(1);let m,html,sec;
+  if((m=h.match(/^unit-([A-Za-z0-9_]+)$/))){html=V.unit(m[1]);sec='units'}
+  else if((m=h.match(/^story-([A-Za-z0-9_]+)$/))){html=V.storyDetail(m[1]);sec='modes'}
+  else if((m=h.match(/^trial-([A-Za-z0-9_]+)$/))){html=V.trialDetail(m[1]);sec='modes'}
+  else if(V[h]&&h!=='unit'&&h!=='storyDetail'&&h!=='trialDetail'){html=V[h]();sec=SECTION[h]||''}
+  else{html=V.home();sec=''}
+  app.innerHTML=html;
+  document.querySelectorAll('#hud a').forEach(a=>{const on=a.dataset.s===sec;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})});
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.go}));
+  bind(h);tick();window.scrollTo(0,0);
+  document.title=(h==='home'||!h?'':((document.querySelector('h1.pt')?.textContent||'')+' · '))+'Anime Star Tower Defense Wiki';
+}
+function bind(h){
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch(e){const c=b.parentElement.querySelector('code');if(c){const r=document.createRange();r.selectNodeContents(c);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}b.textContent='Selected'}setTimeout(()=>{b.textContent='Copy'},1600)}));
+  if(h==='enemies'){let w='';const f=()=>{const q=document.getElementById('eq').value.trim().toLowerCase();let n=0;document.querySelectorAll('#elist .enemy').forEach(e=>{const ok=(!w||e.dataset.w.split(' ').includes(w))&&(!q||e.dataset.n.includes(q));e.hidden=!ok;if(ok)n++});document.getElementById('enone').hidden=n>0};
+    document.getElementById('eq').addEventListener('input',f);document.querySelectorAll('#ew button').forEach(b=>b.addEventListener('click',()=>{w=b.dataset.w;document.querySelectorAll('#ew button').forEach(x=>x.classList.toggle('on',x===b));f()}))}
+  if(h==='tierlist')tlBind();
+  if(h==='units'){
+    renderGrid();const f=()=>store.get('filters',{r:[],pl:'',at:'',get:'',sort:'r',tr:false});const save=x=>{store.set('filters',x);renderGrid()};
+    document.querySelectorAll('#filters [data-r]').forEach(b=>b.addEventListener('click',()=>{const x=f(),r=+b.dataset.r;x.r=x.r.includes(r)?x.r.filter(v=>v!==r):[...x.r,r];b.classList.toggle('on');save(x)}));
+    [['fpl','pl'],['fat','at'],['fget','get'],['fsort','sort']].forEach(([id,k])=>document.getElementById(id).addEventListener('change',e=>{const x=f();x[k]=e.target.value;save(x)}));
+    document.getElementById('ftr').addEventListener('click',e=>{const x=f();x.tr=!x.tr;e.currentTarget.classList.toggle('on');save(x)});
+  }
+  if(h.startsWith('unit-')){
+    const u=unitBy(h.slice(5));if(!u)return;fillUps(u);
+    document.getElementById('lv').addEventListener('input',e=>{store.set('lv',+e.target.value);fillUps(u)});
+    document.querySelectorAll('#lvseg button').forEach(b=>b.addEventListener('click',()=>{store.set('lv',+b.dataset.lv);fillUps(u)}));
+    document.querySelectorAll('#buffseg button').forEach(b=>b.addEventListener('click',()=>{store.set('buff',+b.dataset.b);fillUps(u)}));
+  }
+  if(h==='banners'){
+    document.getElementById('more')?.addEventListener('click',()=>{store.set('hours',store.get('hours',24)+24);route()});
+    document.getElementById('week')?.addEventListener('click',()=>{store.set('hours',168);route()});
+    const inp=document.getElementById('bfind'),out=document.getElementById('bfound');
+    inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();if(!q){out.innerHTML='';return}
+      const hits=D.units.filter(u=>u.n.toLowerCase().includes(q)||(u.a||'').toLowerCase().includes(q)).slice(0,4);
+      out.innerHTML=hits.length?hits.map(u=>{const n=nextOn(u.id,5);return `<div class="recipe">${mini(u)}<div class="small" style="flex:1 1 200px">${n.length?n.map(x=>`<div><b>${esc(timeStr(at(x.h)))}</b> · ${x.where} ${x.c}% <span class="muted">${esc(rel(x.h))}</span></div>`).join(''):(u.pool||D.summon.goldPool.includes(u.id)?'Not on a banner in the hours worked out so far.':'Never on a banner.')}</div></div>`}).join(''):'<p class="muted">No unit by that name.</p>';});
+  }
+}
+function tick(){document.querySelectorAll('.cd').forEach(el=>{const s=+el.dataset.to-Date.now()/1000;el.textContent=left(s);if(s<=0&&!el.dataset.done){el.dataset.done=1;setTimeout(route,1200)}})}
+function setupSearch(){
+  const q=document.getElementById('q'),box=document.getElementById('sugg');let sel=-1,items=[];
+  const pages=[['Banners','banners'],['Summon rates','banners'],['Evolutions','evolutions'],['Skins','skins'],['Story mode','story'],['Infinite mode','infinite'],['Trials','trials'],['Shop','shop'],['Gamepasses','shop'],['Capsules','shop'],['Events','events'],['Progression','progress'],['Codes','codes'],['Like goals','codes'],['Tier list maker','tierlist'],['Discord','socials'],['YouTube','socials'],['Socials','socials'],['Enemies','enemies'],['Daily reward','progress'],['Tasks','progress'],['Enemy types','enemies'],['Mounts','cosmetics'],['Emote Shop','cosmetics'],['Update notes','updates']];
+  const show=()=>{const t=q.value.trim().toLowerCase();if(!t){box.style.display='none';return}
+    items=[...D.units.filter(u=>u.n.toLowerCase().includes(t)||(u.a||'').toLowerCase().includes(t)).slice(0,8).map(u=>({h:'#unit-'+u.id,html:`<img class="face" src="${art(u.id)}" alt="">${esc(u.n)}${u.a?` <span class="muted small">${esc(u.a)}</span>`:''}`})),
+      ...D.stories.filter(s=>s.n.toLowerCase().includes(t)).map(s=>({h:'#story-'+s.id,html:`<span class="chip">World</span>${esc(s.n)}`})),
+      ...D.trials.filter(s=>s.n.toLowerCase().includes(t)).map(s=>({h:'#trial-'+s.id,html:`<span class="chip">Trial</span>${esc(s.n)}`})),
+      ...D.enemyList.filter(e=>e.n.toLowerCase().includes(t)).slice(0,4).map(e=>({h:'#enemies',html:`${bimg(e.m,'face')}${esc(e.n)} <span class="muted small">Enemy</span>`})),
+      ...xmasSkins().filter(s=>s.Name.toLowerCase().includes(t)).slice(0,4).map(s=>({h:'#skins',html:`<span class="chip">Skin</span>${esc(s.Name)}`})),
+      ...pages.filter(([n])=>n.toLowerCase().includes(t)).map(([n,h])=>({h:'#'+h,html:`<span class="chip">Page</span>${esc(n)}`}))];
+    sel=items.length?0:-1;box.innerHTML=items.length?items.map((it,i)=>`<a href="${it.h}" class="${i===sel?'on':''}">${it.html}</a>`).join(''):'<p class="muted" style="padding:10px;margin:0">Nothing found.</p>';box.style.display='block'};
+  q.addEventListener('input',show);q.addEventListener('focus',show);
+  q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;[...box.children].forEach((a,i)=>a.classList.toggle('on',i===sel))}
+    if(e.key==='Enter'&&items[sel]){location.hash=items[sel].h;q.value='';box.style.display='none';q.blur()}if(e.key==='Escape'){box.style.display='none';q.blur()}});
+  box.addEventListener('click',()=>{q.value='';box.style.display='none'});
+  document.addEventListener('click',e=>{if(!e.target.closest('.search'))box.style.display='none'});
+}
+fetch('wiki.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  D=d;D.evo={};for(const u of D.units){U[u.id]=u;if(u.evo)D.evo[u.id]=u.evo}
+  gemRows=D.banners.gem.split(',');goldRows=D.banners.gold.split(',');
+  setupSearch();route();addEventListener('hashchange',route);setInterval(tick,1000);
+}).catch(err=>{app.innerHTML=`<div class="panel"><p class="empty">The wiki's data didn't load (${esc(err.message)}). Reload the page to try again.</p></div>`});
+}
+</script>
+</body>
+</html>
