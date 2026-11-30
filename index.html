@@ -574,9 +574,16 @@ function fillUps(u){
     if(x.su)li.push(`<li class="new">+Summons ${esc(x.su)}</li>`);
     prev=x;
     const clip=i===0?(GIFS.has(u.id)?`img/g/${u.id}.webp`:''):(UPGIFS.has(u.id+'_'+i)?`img/g/${u.id}_${i}.webp`:'');
-    return `<div class="up${x.ab?' ab':''}"><h4><span class="st">★</span> ${i===0?'Deployment':'Upgrade '+i} <span class="muted" style="font-weight:600">-</span> ${cash(x.c)}</h4><ul>${li.join('')}</ul>${clip?`<img class="upclip" src="${esc(clip)}" alt="${esc(u.n)} ${i===0?'attacking':'using '+esc(x.ab||'this upgrade')} in the game" loading="lazy" width="223" height="165">`:''}</div>`;
+    return `<div class="up${x.ab?' ab':''}"><h4><span class="st">★</span> ${i===0?'Deployment':'Upgrade '+i} <span class="muted" style="font-weight:600">-</span> ${cash(x.c)}</h4><ul>${li.join('')}</ul>${clip?`<img class="upclip"${i?` data-k="${esc(u.id+'_'+i)}"`:''} src="${esc(clip)}" alt="${esc(u.n)} ${i===0?'attacking':'using '+esc(x.ab||'this upgrade')} in the game" loading="lazy" width="223" height="165">`:''}</div>`;
   }).join('');
+  document.querySelectorAll('#ups img.upclip[data-k]').forEach(im=>{if(im.complete&&!im.naturalWidth)upFallback(im);else im.addEventListener('error',()=>upFallback(im),{once:true})});
 }
+/* the claude.ai copy can't hold one file per upgrade clip (512-file limit), so there each unit's clips come packed
+   in img/ub/<Id>.json as {upgrade: "data:image/webp;base64,..."} */
+const UPB={};
+function upFallback(im){const k=im.dataset.k;if(!k||im.dataset.fb)return;im.dataset.fb=1;const c=k.lastIndexOf('_'),id=k.slice(0,c),n=k.slice(c+1);
+  (UPB[id]||(UPB[id]=fetch('img/ub/'+encodeURIComponent(id)+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})))
+  .then(o=>{if(o[n])im.src=o[n];else im.remove()}).catch(()=>{UPB[id]=null;im.remove()})}
 function previewHTML(u){
   const gif=GIFS.has(u.id)?`<figure class="atk"><img src="img/g/${esc(u.id)}.webp" alt="${esc(u.n)} attacking in the game" loading="lazy" width="223" height="165"><figcaption>${esc(u.n)}'s attack in the game (placed, no upgrades).</figcaption></figure>`:'';
   return `<section class="panel tabbed"><span class="ptab">Attack preview</span>${gif}
