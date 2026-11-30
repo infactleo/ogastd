@@ -52,6 +52,7 @@ nav.hud a.on{background:#ffffff4d;box-shadow:inset 0 0 0 3px #fff}
 nav.hud a:focus-visible,.btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 @media(min-width:1000px){nav.hud{justify-content:space-between}}
 /* ---------- panels ---------- */
+.lstats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 2px}.lstat{background:#fff;border:3px solid var(--frame);border-radius:12px;padding:7px 14px;min-width:118px}.lstat b{display:block;font-size:1.35em;line-height:1.2}.lstat span{font-size:.82em;opacity:.75}.lstat .live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc40;margin-right:6px;box-shadow:0 0 0 3px #2ecc4033}
 .panel{position:relative;background:var(--mint);border:4px solid var(--frame);border-radius:14px;padding:clamp(14px,2.2vw,24px);margin:18px 0;
 box-shadow:0 0 0 2px var(--edge),0 7px 0 2px #0a3c5626}
 .panel.tabbed{margin-top:34px;padding-top:30px}
@@ -410,6 +411,7 @@ V.home=()=>{
   const newIds=['Zenitsu','Emilia','IchigoBW'].filter(id=>unitBy(id));
   return `<section class="panel"><h1 class="pt">Anime Star Tower Defense Wiki</h1>
   <p class="lede">The wiki for Anime Star Tower Defense on Roblox: ${D.units.length} units, every banner for the next 60 days, ${D.stories.length} story worlds, ${D.trials.length} trials, the shop and the events. Pictures and numbers come from the game's own files.</p>
+  <div class="lstats" id="lstats">${liveStatsHtml()}</div>
   ${b?summonBox(b):bannerNote()}</section>
   ${next.length?`<section class="panel tabbed"><span class="ptab"><img src="${IMG}summon.webp" alt="">Next MEGA-RAREs</span>
   <div class="grid">${next.map(x=>cell(x.u,`${esc(hm(at(x.h)))} · ${esc(rel(x.h))}`)).join('')}</div>
@@ -807,7 +809,7 @@ V.updates=()=>{
   <h2>New <a href="#units">Units</a>:</h2><div class="grid" style="max-width:450px">${cell(unitBy('Zenitsu'))}${cell(unitBy('Emilia'))}${cell(unitBy('IchigoBW'))}</div>
   ${sec('New Features',['Zenitsu (5★, ground), Emilia (3★, hill) and Ichigo (Blood War) (5★, hill, a unit from the original game\'s first release) are on the gem banner, with their attacks and stats from the original game.','You now have to unequip a unit before you can trade it: equipped units show as EQUIPPED in the trade list.','The Regular and Air leaderboards next to the infinite pods now show the top 50, with a scrollbar.','Ichigo (Blood War) can be traded.','Mystery Capsules can now be gifted: open the Shop, go to CAPSULES and press GIFT. Your friend gets the same tradable capsules.'])}
   ${sec('Models Rework',["Units now use their models from the original game, so they look like they did there: Akatsuki Sasuke, All Might, Bakugo, Broly, Bug Soldier V, Bulma, Crocodile, DIO, Deku, Deku (100% Infinite), Deku (Shoot Style), Dio Brando, EXP II, EXP III, Frieza, Frieza Final Form, Gaara, Giant, Giant II, Giant III, Giant IV, Giant V, Goku, Gon, Hawks, Ichigo, Jonathan Joestar, Jotaro Kujo, Kaneki, Kid Naruto, Killua, Killua (Godspeed), Kirito, Kirito GGO, Krillin, LSSJ Broly, Light Yagami, Luffy, Luffy (4th Gear), Luffy TS, Mihawk, Minato, Mob, Nami, Nami TS, Namu, Namu II, Namu III, Namu IV, Naruto, Naruto (Chakra Mode), Natsu, Nezuko, Obito, Orochimaru, Pain Asura Path, Rock Lee, Rukia, Ryuko, SSJ Goku, SSJ3 Goku, Sage Naruto, Sanji TS, Sasuke, Shikamaru, Sogeking, Tanjiro, Tenten, Todoroki, Toga, Uryu, Usopp, Vash, Vegeta, Vegeta (Majin), Whis, Whitebeard, Yoshikage Kira, Yusuke, Zoro and Zoro TS.","Their attacks and effects stay the same; Usopp keeps his hammer and slingshot."])}
-  ${sec('VFX Rework',["Sasuke (Eternal) now fights with the original game's own Susanoo: from upgrade 3 it stands around him, draws its bow and shoots the arrow, which tears into the enemy inside a wind spiral and a vortex; before that, a thin Susanoo arm shoots out of his ribcage, sweeps through the enemies and lifts away, as in the original. His Black Flames, and the fire that stays on burning enemies, now use the original black flames.",'Zenitsu draws his katana for every cut, and Sogeking now holds his slingshot.','Usopp now bonks enemies with his hammer, then switches to his slingshot for the Pellet Shot.','Uryu now holds his glowing Quincy bow from the original game, draws it and shoots every arrow from it (the bigger bow for Blue Arrow), with the original arrows and bursts.','Asta now swings his black greatsword when he attacks, and Kirito\'s second sword comes out for Dual Wield, like the original.'])}
+  ${sec('VFX Rework',["Sasuke (Eternal) now fights with the original game's own Susanoo: from upgrade 3 it stands around him, draws its bow and shoots the arrow, which tears into the enemy inside a wind spiral and a vortex; before that, a thin Susanoo arm shoots out of his ribcage, sweeps through the enemies and lifts away, as in the original. His Black Flames, and the fire that stays on burning enemies, now use the original black flames.",'Zenitsu draws his katana for every cut, and Sogeking now holds his slingshot.','Usopp now bonks enemies with his hammer, then switches to his slingshot for the Pellet Shot.','Uryu now holds his glowing Quincy bow from the original game, draws it and shoots every arrow from it (the bigger bow for Blue Arrow), with the original arrows and bursts.','Asta now swings his black greatsword when he attacks, and Kirito\'s second sword comes out for Dual Wield, like the original.','Bakugo, Jonathan Joestar, Ryuko, Deku (Shoot Style) and Ichigo (Blood War) now bring out the props they had in the original game when they attack: Bakugo\'s grenade gauntlets, Jonathan\'s sword, Ryuko\'s armor, Deku\'s lightning trail, and Ichigo\'s bankai blade and hollow horn from upgrade 3. Toga holds her original knife.','Sasuke (Eternal)\'s first attack now swings the original Susanoo\'s own arm.'])}
   ${sec('Others',['Erwin on AUTO now uses his buff 1 second after it is ready (as soon as a unit in his range can take it), never later.','Sandbox no longer shows a leaderboard in the infinite pods.','The lighting no longer gets too bright: the sun glare and the strong bloom are gone, so every area always looks like normal.','Every Robux product now has its own picture, made from the game\'s own gems, gold, capsule and gamepass pictures. Gift products show a small gift.'])}
   ${sec('Bug Fixes',['Your shoulder unit now swings its legs in matches too, like in the lobby, instead of standing still.','Trade Hub: your gems and gold now show your real amounts.','Trade Hub: you now spawn in the middle of the plaza instead of getting stuck.','Trade Hub: it now has the new units, and the same trade list as the lobby.','Trade Hub: your shoulder, cloud and pod unit displays now sit right on every avatar there too, like in the lobby.','Gamepasses can be gifted and bought AS ITEM again: VIP, Cloud Unit Display, Pod Unit Display and 3x Speed.','Sandbox: restarting a sandbox match no longer breaks it.','Trade Hub: units now show their models there too, in your inventory, in trades and on your unit displays.'])}</section>
   <section class="panel notes"><h1 class="pt">Update 1 (Mini Update)</h1>
@@ -849,6 +851,25 @@ V.codes=()=>{const C=D.codes,next=C.goals.find(g=>g.likes>C.likes);
 function isNewCode(x){if(!x.at)return false;const t=Date.parse(x.at+'T00:00:00Z');return t>0&&Date.now()-t<7*864e5}
 // (live codes) /api/codes reads the game's code store: a code expired in the Admin Panel moves to Expired, a new one
 // appears - no rebuild needed. Any failure (not set up, offline) keeps the list the site was built with.
+// (live stats) /api/stats: players in the game now (Roblox's games API) and visits today / this week / all time
+// (all time = Roblox's count; today / week = that minus the count the game saved at the start of the day). Refreshed
+// every minute; on any failure the strip keeps its last numbers or dashes.
+function liveStatsHtml(){
+  const L=D&&D.live,n=v=>Number.isFinite(v)?fmt(v):'—';
+  const wk=L&&L.weekSince?`Since ${esc(L.weekSince)}`:'This week';
+  return `<div class="lstat"><b><i class="live"></i>${n(L&&L.playing)}</b><span>Playing now</span></div>`+
+    `<div class="lstat"><b>${n(L&&L.today)}</b><span>Visits today</span></div>`+
+    `<div class="lstat"><b>${n(L&&L.week)}</b><span>${wk}</span></div>`+
+    `<div class="lstat"><b>${n(L&&L.visits)}</b><span>All-time visits</span></div>`;
+}
+function liveStats(){
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+  fetch('api/stats',{signal:ctl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>{
+    if(!x||!x.live)return;
+    D.live={playing:x.playing,visits:x.visits,today:x.today,week:x.week,weekSince:x.weekSince};
+    const el=document.getElementById('lstats');if(el)el.innerHTML=liveStatsHtml();
+  }).catch(()=>{});
+}
 function liveCodes(){
   const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
   fetch('api/codes',{signal:ctl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
@@ -1032,7 +1053,7 @@ function setupSearch(){
 fetch('wiki.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d;D.evo={};for(const u of D.units){U[u.id]=u;if(u.evo)D.evo[u.id]=u.evo}
   gemRows=D.banners.gem.split(',');goldRows=D.banners.gold.split(',');
-  setupSearch();route();addEventListener('hashchange',route);setInterval(tick,1000);liveCodes();
+  setupSearch();route();addEventListener('hashchange',route);setInterval(tick,1000);liveCodes();liveStats();setInterval(liveStats,60000);
 }).catch(err=>{app.innerHTML=`<div class="panel"><p class="empty">The wiki's data didn't load (${esc(err.message)}). Reload the page to try again.</p></div>`});
 }
 </script>
