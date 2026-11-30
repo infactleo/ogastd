@@ -222,6 +222,7 @@ tbody tr:nth-child(even) td{background:#f6fffc}
 /* level ranks */
 .rk{display:inline-flex;align-items:center;gap:8px;font:700 17px Fredoka,sans-serif}.rk img{height:30px;width:auto}
 /* codes */
+.newtag{display:inline-block;padding:0 6px;border-radius:6px;background:#e53935;color:#fff;font-weight:800;font-size:11px;letter-spacing:.04em;margin-right:4px}
 .codes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .code{background:#fff;border:3px solid var(--frame);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .cl{display:flex;align-items:center;gap:10px}.cl code{flex:1;font:700 20px/1.2 Fredoka,sans-serif;color:#103a33;letter-spacing:.5px;overflow-wrap:anywhere}
@@ -807,7 +808,7 @@ V.updates=()=>{
   ${sec('New Features',['Zenitsu (5★, ground), Emilia (3★, hill) and Ichigo (Blood War) (5★, hill, a unit from the original game\'s first release) are on the gem banner, with their attacks and stats from the original game.','You now have to unequip a unit before you can trade it: equipped units show as EQUIPPED in the trade list.','The Regular and Air leaderboards next to the infinite pods now show the top 50, with a scrollbar.','Ichigo (Blood War) can be traded.'])}
   ${sec('Reworks',["Sasuke (Eternal) now fights with the original game's own Susanoo: from upgrade 3 it stands around him, draws its bow and shoots the arrow, which tears into the enemy inside a wind spiral and a vortex; before that, a thin Susanoo arm shoots out of his ribcage, sweeps through the enemies and lifts away, as in the original. His Black Flames, and the fire that stays on burning enemies, now use the original black flames.",'Zenitsu draws his katana for every cut, and Sogeking now holds his slingshot.','Usopp now bonks enemies with his hammer, then switches to his slingshot for the Pellet Shot.','Uryu now holds his glowing Quincy bow from the original game, draws it and shoots every arrow from it (the bigger bow for Blue Arrow), with the original arrows and bursts.','Asta now swings his black greatsword when he attacks, and Kirito\'s second sword comes out for Dual Wield, like the original.'])}
   ${sec('Others',['Erwin on AUTO now uses his buff 1 second after it is ready (as soon as a unit in his range can take it), never later.','Sandbox no longer shows a leaderboard in the infinite pods.','The lighting no longer gets too bright: the sun glare and the strong bloom are gone, so every area always looks like normal.'])}
-  ${sec('Bug Fixes',['Your shoulder unit now swings its legs in matches too, like in the lobby, instead of standing still.','Trade Hub: your gems and gold now show your real amounts.','Trade Hub: you now spawn in the middle of the plaza instead of getting stuck.','Trade Hub: it now has the new units, and the same trade list as the lobby.'])}</section>
+  ${sec('Bug Fixes',['Your shoulder unit now swings its legs in matches too, like in the lobby, instead of standing still.','Trade Hub: your gems and gold now show your real amounts.','Trade Hub: you now spawn in the middle of the plaza instead of getting stuck.','Trade Hub: it now has the new units, and the same trade list as the lobby.','Trade Hub: your shoulder, cloud and pod unit displays now sit right on every avatar there too, like in the lobby.'])}</section>
   <section class="panel notes"><h1 class="pt">Update 1 (Mini Update)</h1>
   ${sec('New Features',['New Restart Match setting in Advanced Settings during a match: it starts the match over on the same map, so your units, money, base health and waves all go back to the start. In a party, only the leader can use it.','You can now choose which infinite map you want to play on (Regular, Air or Sandbox).','New Air Infinite mode on Snowy Town, with its own leaderboard and TOP AIR INF titles.','Sandbox mode now has its own map.','Added a Trade Hub portal by the farming sign. The Trade Hub is also in the Warp menu.','The party leader can now Quick Start a trial.','You can now wear multiple titles at the same time.'])}
   ${sec('Events',['New admin abuse events: Gem Rain, Gold Meteor Shower, Santa\'s Sleigh, Snowball Fight, Weather Storm, Gem Piñata and Unit Rain.','New Challenge Modifiers: matches started during a challenge get a twist (Double Health, 3-Star Units Only or Speedy Enemies) for 3x rewards.'])}
@@ -827,16 +828,35 @@ const socialCard=k=>{const x=SOC[k];return `<a class="social" href="${x.url}" ta
 const dateStr=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'});
 function rewardBits(r){const out=[];if(r.Gems)out.push(gems(r.Gems));if(r.Gold)out.push(gold(r.Gold));
   for(const [id,n] of Object.entries(r.Units||{}))out.push(`<span class="rw">${n}× ${mini(unitBy(id))}</span>`);
-  for(const id of r.Mounts||[]){const m=D.mounts.find(x=>x.Id===id);out.push(`<span class="rw"><img class="face" src="img/m/${esc(id)}.webp" alt="">${esc(m?m.Name:id)} mount</span>`)}
+  const list=v=>Array.isArray(v)?v:v&&typeof v==='object'?Object.keys(v):[];
+  for(const id of list(r.Mounts)){const m=D.mounts.find(x=>x.Id===id);out.push(`<span class="rw"><img class="face" src="img/m/${esc(id)}.webp" alt="">${esc(m?m.Name:id)} mount</span>`)}
+  for(const [id,n] of Object.entries(r.Skins||{}))out.push(`<span class="rw">${n}× ${esc(id)} skin</span>`);
+  for(const id of list(r.Emotes))out.push(`<span class="rw">${esc(id)} emote</span>`);
+  for(const id of list(r.Passes))out.push(`<span class="rw">${esc(id)} pass</span>`);
+  if(r.StarPassTiers)out.push(`<span class="rw">${fmt(r.StarPassTiers)} Star Pass tiers</span>`);
+  if(r.PlayerXP)out.push(`<span class="rw">${fmt(r.PlayerXP)} XP</span>`);
   return out.join('')}
 V.codes=()=>{const C=D.codes,next=C.goals.find(g=>g.likes>C.likes);
   return `<section class="panel"><h1 class="pt">Codes</h1>
   <p class="lede">Type a code into the code box in <b>Settings</b>. You have to be in the game's Roblox group, <b>Top Tiers Gamess</b>, to use codes. Each code works once per player, and capitals and spaces don't matter.</p>
-  <h2>Working codes</h2><div class="codes">${C.active.map(x=>`<div class="code"><div class="cl"><code>${esc(x.c)}</code><button class="btn" data-copy="${esc(x.c)}">Copy</button></div><div class="cr">${rewardBits(x.r)}</div><span class="muted small">Added ${esc(dateStr(x.at))}</span></div>`).join('')}</div>
+  <h2>Working codes</h2><div class="codes">${C.active.map(x=>`<div class="code"><div class="cl"><code>${esc(x.c)}</code><button class="btn" data-copy="${esc(x.c)}">Copy</button></div><div class="cr">${rewardBits(x.r)}</div><span class="muted small">${isNewCode(x)?'<b class="newtag">NEW</b> ':''}${x.at?`Added ${esc(dateStr(x.at))}`:''}</span></div>`).join('')||'<p class="muted">No working codes right now.</p>'}</div>
   <h2 style="margin-top:22px">Like goals</h2><p style="margin-top:0">Every 1,000 likes on the game opens a new code, shown on the like-goal sign in the lobby.${next?` The game had ${fmt(C.likes)} likes on ${esc(dateStr(C.checked))}, so the next code opens at <b>${fmt(next.likes)}</b>.`:''}</p>
   <div class="tw"><table class="stack"><thead><tr><th class="n">Likes</th><th>Code</th><th>Reward</th></tr></thead><tbody>${C.goals.map(g=>`<tr class="${g.likes<=C.likes?'':'locked'}"><td class="n" data-l="Likes">${fmt(g.likes)}</td><td data-l="Code">${g.c&&g.likes<=C.likes?`<code>${esc(g.c)}</code>`:'Opens at the goal'}</td><td data-l="Reward"><div class="cr">${rewardBits(g.r)}</div></td></tr>`).join('')}</tbody></table></div>
-  <h2 style="margin-top:22px">Expired codes</h2><div class="tw"><table class="stack"><thead><tr><th>Code</th><th>Reward</th></tr></thead><tbody>${C.expired.map(x=>`<tr><td data-l="Code"><code>${esc(x.c)}</code></td><td data-l="Reward"><div class="cr">${rewardBits(x.r)}</div></td></tr>`).join('')}</tbody></table></div>
-  <p class="note">Read from the game's live code list on ${esc(dateStr(C.checked))}. New codes come out on our <a href="#socials">YouTube</a>.</p></section>`};
+  <h2 style="margin-top:22px">Expired codes</h2><div class="tw"><table class="stack"><thead><tr><th>Code</th><th>Reward</th><th>Expired</th></tr></thead><tbody>${C.expired.map(x=>`<tr><td data-l="Code"><code>${esc(x.c)}</code></td><td data-l="Reward"><div class="cr">${rewardBits(x.r)}</div></td><td data-l="Expired">${x.gone?esc(dateStr(x.gone)):'—'}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">${C.live?'Checked against the game\'s live code list just now: expired codes move down here and new ones show up by themselves.':`Read from the game's code list on ${esc(dateStr(C.checked))}.`} New codes come out on our <a href="#socials">YouTube</a>.</p></section>`};
+// a code added in the last 7 days gets the NEW tag
+function isNewCode(x){if(!x.at)return false;const t=Date.parse(x.at+'T00:00:00Z');return t>0&&Date.now()-t<7*864e5}
+// (live codes) /api/codes reads the game's code store: a code expired in the Admin Panel moves to Expired, a new one
+// appears - no rebuild needed. Any failure (not set up, offline) keeps the list the site was built with.
+function liveCodes(){
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),8000);
+  fetch('api/codes',{signal:ctl.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
+    if(!c||!c.live||!Array.isArray(c.active)||!Array.isArray(c.expired))return;
+    D.codes={...D.codes,live:true,checked:String(c.checked||'').slice(0,10)||D.codes.checked,active:c.active,expired:c.expired,
+      goals:Array.isArray(c.goals)&&c.goals.length?c.goals:D.codes.goals,likes:Number.isFinite(c.likes)?c.likes:D.codes.likes};
+    if((location.hash||'').slice(1)==='codes')route();
+  }).catch(()=>{});
+}
 V.socials=()=>`<section class="panel"><h1 class="pt">Socials</h1><div class="socials">${socialCard('yt')}${socialCard('tt')}${socialCard('dc')}</div></section>`;
 /* tier list maker: state lives in this browser (localStorage) */
 const TL_COLORS=['#ff7f7f','#ffbf7f','#ffdf7f','#ffff7f','#bfff7f','#7fff7f','#7fffff','#7fbfff','#bf7fff','#ff7fdf','#cfcfcf'];
@@ -1011,7 +1031,7 @@ function setupSearch(){
 fetch('wiki.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d;D.evo={};for(const u of D.units){U[u.id]=u;if(u.evo)D.evo[u.id]=u.evo}
   gemRows=D.banners.gem.split(',');goldRows=D.banners.gold.split(',');
-  setupSearch();route();addEventListener('hashchange',route);setInterval(tick,1000);
+  setupSearch();route();addEventListener('hashchange',route);setInterval(tick,1000);liveCodes();
 }).catch(err=>{app.innerHTML=`<div class="panel"><p class="empty">The wiki's data didn't load (${esc(err.message)}). Reload the page to try again.</p></div>`});
 }
 </script>
