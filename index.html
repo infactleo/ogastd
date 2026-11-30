@@ -34,6 +34,10 @@ header{padding:14px 0 6px}
 .search input{width:100%;font:600 16px "Source Sans 3",sans-serif;padding:9px 12px 9px 38px;border-radius:12px;border:3px solid var(--frame);
 background:#fff url(img/ui/inventory.webp) no-repeat 9px 50%/20px;color:var(--ink);outline:none;min-height:44px}
 .search input:focus{border-color:#36b89c}
+.sfxbtn{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:12px;border:3px solid var(--frame);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #0003}
+.sfxbtn svg{width:24px;height:24px}.sfxbtn .x{display:none}
+.sfxbtn[aria-pressed="false"]{color:#8a9694}.sfxbtn[aria-pressed="false"] .w{display:none}.sfxbtn[aria-pressed="false"] .x{display:inline}
+.sfxbtn:hover{border-color:#36b89c}.sfxbtn:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 .sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--mint);border:3px solid var(--frame);border-radius:12px;
 box-shadow:0 6px 0 #0002;display:none;max-height:60vh;overflow:auto;z-index:9}
 .sugg a{display:flex;align-items:center;gap:10px;padding:6px 10px;color:var(--ink);text-decoration:none;font-weight:700}
@@ -272,6 +276,7 @@ footer{text-align:center;color:light-dark(#0b3a55,#cfe8ff);font-weight:600;font-
 <div class="top">
 <a class="brand" href="#home"><b class="ol">Anime Star Tower Defense</b><i>WIKI</i></a>
 <div class="search"><input id="q" type="search" placeholder="Search units, enemies, worlds..." autocomplete="off" aria-label="Search the wiki"><div class="sugg" id="sugg"></div></div>
+<button class="sfxbtn" id="sfx" type="button" aria-pressed="true" aria-label="Sound effects" title="Sound effects on/off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4.2v14.4L7 15H3z" fill="currentColor"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.3 5.8a9 9 0 0 1 0 12.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
 </div>
 <nav class="hud" id="hud" aria-label="Wiki sections">
 <a href="#banners" data-s="banners"><img src="img/ui/summon.webp" alt=""><span>Banners</span></a>
@@ -303,8 +308,34 @@ const gems=n=>cur('gem',n),gold=n=>cur('gold',n),cash=n=>cur('cash',n);
 const robux=n=>`<span class="cur" style="color:#1d1d1d">R$ ${fmt(n)}</span>`;
 const RNAME={1:'COMMON',2:'COMMON',3:'RARE',4:'ULTRA-RARE',5:'MEGA-RARE',6:'MEGA-RARE'};
 const store={get(k,d){try{const v=localStorage.getItem('astdwiki2:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('astdwiki2:'+k,JSON.stringify(v))}catch(e){}}};
+/* the game's UI sounds (ReplicatedStorage.Sounds in the lobby, volume 0.5).
+   Same rules as the game: Press = menu buttons and close, Click = buttons inside a panel,
+   Select = picking a unit, Task = it worked, Error = it didn't, Delete = removing, Menu = opening a menu. */
+const SFX=(()=>{const NAMES=['Press','Click','Select','Task','Error','Delete','Menu'];
+  let on=store.get('sfx',true),ctx=null,loading=null;const buf={},last={};
+  const load=()=>{if(loading)return loading;try{const AC=window.AudioContext||window.webkitAudioContext;if(AC)ctx=new AC()}catch(e){ctx=null}
+    loading=Promise.all(NAMES.map(n=>fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>ctx?new Promise((res,rej)=>ctx.decodeAudioData(a,res,rej)):null).then(b=>{if(b)buf[n]=b}).catch(()=>{})));return loading};
+  const play=n=>{if(!on||!n)return;const t=performance.now();if(last[n]&&t-last[n]<90)return;last[n]=t;load();
+    try{if(ctx&&ctx.state==='suspended')ctx.resume();const b=buf[n];
+      if(ctx&&b){const s=ctx.createBufferSource(),g=ctx.createGain();g.gain.value=.5;s.buffer=b;s.connect(g);g.connect(ctx.destination);s.start(0)}
+      else{const a=new Audio('sfx/'+n+'.mp3');a.volume=.5;const p=a.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+  const kind=el=>{
+    if(el.closest('[data-copy],#tldl,#sfx'))return '';
+    if(el.closest('[data-set="del"],[data-set="clear"],#tlclear,#tlreset'))return 'Delete';
+    if(el.closest('[data-act="set"]'))return 'Menu';
+    if(el.closest('#hud a,.brand,.tiles a,[data-set="close"],#tlclose'))return 'Press';
+    if(el.closest('.tli,a.card,.sugg a,a[href^="#unit-"],a[href^="#story-"],a[href^="#trial-"]'))return 'Select';
+    return 'Click'};
+  addEventListener('pointerdown',()=>{load()},{capture:true,once:true});
+  addEventListener('keydown',()=>{load()},{capture:true,once:true});
+  document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('a[href],button,summary,[role="button"],.tli');if(!el||el.disabled)return;play(kind(el))},true);
+  document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('select'))play('Click')},true);
+  const btn=document.getElementById('sfx');
+  const paint=()=>{if(btn){btn.setAttribute('aria-pressed',on?'true':'false');btn.title=on?'Sound effects are on':'Sound effects are off'}};paint();
+  if(btn)btn.addEventListener('click',()=>{on=!on;store.set('sfx',on);paint();if(on)play('Click')});
+  return {play}})();
 const unitBy=id=>U[id];
-const UPGIFS=new Set([]);
+const UPGIFS=new Set(["Ace_2","Ace_3","Akaza_2","Akaza_4","AllMight_2","AllMight_4","Bakugo_2","Broly_4","CoyoteStarrk_4","Crocodile_2","DIO_2","DIO_3","DIO_4","DekuInfinite_3","DekuInfinite_4","DekuShootStyle_2","DekuShootStyle_4","Deku_3","DioBrando_3","Eren_4","FriezaFinalForm_4","Frieza_4","Fujitora_2","Fujitora_5","Gaara_3","Genos_3","GokuSSJ_4","Goku_4","Gon_2","Guts_2","Guts_4","Hawks_3","Ichigo_4","Inuyasha_1","Inuyasha_4","Jinbei_3","JonathanJoestar_2","JotaroKujo_2","JotaroKujo_4","Kakashi_2","Kakashi_3","KilluaGodspeed_2","KilluaGodspeed_4","Killua_2","Killua_3","KiritoGGO_3","Kirito_3","Krillin_3","Kuwabara_3","LSSJBroly_2","LSSJBroly_4","Levi_2","LuffyG4_4","LuffyTS_2","LuffyTS_3","Luffy_3","MajinVegeta_2","Maka_2","Megumin_2","MeliodasDemon_3","Mihawk_3","Minato_3","NamiTS_1","NamiTS_3","NamiTS_4","NamiWano_4","Nami_1","Nami_3","NarutoKCM_3","NarutoKCM_4","NarutoSage_2","NarutoSage_4","Naruto_2","Naruto_3","Natsu_3","Obito_3","Obito_5","Orochimaru_2","PainAsura_3","PainHuman_3","Pain_1","Pain_3","Pain_4","Rengoku_2","Rengoku_4","RockLee_3","Rukia_1","Rukia_2","Rukia_3","Ryuko_2","SSJ3Goku_2","SSJ3Goku_4","Sanemi_4","SanjiTS_2","SanjiTS_3","Sasuke4_2","Sasuke4_3","SasukeEternal_3","SasukeEternal_5","Sasuke_2","Sasuke_3","Senku_2","SharinganKakashi_2","SharinganKakashi_3","Shikamaru_3","Sogeking_2","Sogeking_4","Tanjiro_2","Tanjiro_4","Temari_3","TentenTS_2","TentenTS_3","Tenten_3","Todoroki_2","Toga_3","Uryu_3","Usopp_2","Usopp_3","Vegeta_4","Whis_1","Whitebeard_3","YoshikageKira_1","Yusuke_2","Zoro4_1","Zoro4_2","Zoro4_3","Zoro_1","Zoro_2","Zoro_3"]);
 const GIFS=new Set(["Ace", "Akaza", "AlienSoldier", "AlienSoldier2", "AlienSoldier3", "AllMight", "AntSoldier", "AntSoldier2", "AntSoldier3", "AntSoldier4", "AntSoldier5", "Arrancar", "Arrancar2", "Arrancar3", "Arrancar4", "Arrancar5", "Asta", "Bakugo", "Broly", "CoyoteStarrk", "Crocodile", "DIO", "Deku", "DekuInfinite", "DekuShootStyle", "Demon", "Demon2", "Demon3", "Demon4", "Demon5", "DioBrando", "Doflamingo", "EXP1", "EXP2", "EXP3", "Eren", "Erwin", "Fiend", "Fiend2", "Fiend3", "Fiend4", "Fiend5", "Frieza", "FriezaFinalForm", "Fujitora", "Gaara", "Genos", "Goku", "GokuSSJ", "Gon", "Guts", "Hawks", "Ichigo", "Inuyasha", "Jinbei", "JonathanJoestar", "JotaroKujo", "Kakashi", "Kaneki", "KidNaruto", "Killua", "KilluaGodspeed", "King", "Kirito", "KiritoGGO", "Krillin", "Kuwabara", "LSSJBroly", "Levi", "LightYagami", "Luffy", "LuffyG4", "LuffyTS", "MajinVegeta", "Maka", "Megumin", "Meliodas", "MeliodasDemon", "Mihawk", "Minato", "Mob", "Nami", "NamiTS", "NamiWano", "Namu", "Namu2", "Namu3", "Namu4", "Naruto", "NarutoKCM", "NarutoSage", "Natsu", "Nezuko", "Obito", "Orochimaru", "Pain", "PainAsura", "PainHuman", "PirateAgent", "PirateAgent2", "PirateAgent3", "PirateAgent4", "PirateAgent5", "Rengoku", "RockLee", "Rukia", "Ryuko", "SSJ3Goku", "Sanemi", "SanjiTS", "Sasuke", "Sasuke4", "SasukeEternal", "Senku", "SharinganKakashi", "Shikamaru", "Sogeking", "SoundNinja", "SoundNinja2", "SoundNinja3", "Tanjiro", "Temari", "Tenten", "TentenTS", "Titan", "Titan2", "Titan3", "Titan4", "Titan5", "Todoroki", "Toga", "Uryu", "Usopp", "Vampire", "Vampire2", "Vampire3", "Vampire4", "Vash", "Vegeta", "Whis", "Whitebeard", "XmasCandyZoro", "XmasElfKillua", "XmasFrostNaruto", "XmasFrostTanjiro", "XmasKrampusDIO", "XmasReindeerVegeta", "XmasSantaGoku", "XmasSantaWhitebeard", "XmasSnowLuffy", "XmasSnowTodoroki", "XmasStarFujitora", "YoshikageKira", "Yusuke", "Zoro", "Zoro4"]);
 const XMAS=s=>!!s&&(s.Christmas||/^Xmas/.test(s.Id));          // (only the Christmas skins are shown on the wiki)
 const xmasSkins=()=>D.skins.SKINS.filter(XMAS);
@@ -388,7 +419,7 @@ V.home=()=>{
   <section class="panel tabbed"><span class="ptab">Browse the wiki</span><div class="tiles">
   ${[['banners','summon','Banners & summoning'],['units','inventory','All units'],['evolutions','star','Evolutions'],['story','warp','Story worlds'],['trials','sword','Trials'],['infinite','warp','Infinite mode'],['skins','star','Skins'],['shop','shop','Shop'],['events','gem','Events'],['progress','tasks','Levels & tasks'],['codes','gift-blue.png','Codes'],['tierlist','tier.png','Tier list maker'],['enemies','sword','Enemies'],['cosmetics','emotes','Mounts & emotes'],['socials','youtube-logo.png','Socials']].map(([h,i,t])=>`<a class="tile" href="#${h}"><img src="${IMG}${i.includes('.')?i:i+'.webp'}" alt="">${t}</a>`).join('')}
   </div></section>
-  <section class="panel tabbed"><span class="ptab"><img src="${IMG}youtube-logo.png" alt="">Socials</span><div class="socials">${socialCard('yt')}${socialCard('dc')}</div></section>`;
+  <section class="panel tabbed"><span class="ptab"><img src="${IMG}youtube-logo.png" alt="">Socials</span><div class="socials">${socialCard('yt')}${socialCard('tt')}${socialCard('dc')}</div></section>`;
 };
 V.banners=()=>{
   const now=hourIndex(),b=bannerAt(now),hours=store.get('hours',24);let rows='';
@@ -775,10 +806,11 @@ V.updates=()=>{
 };
 
 /* ---------------- codes, socials, tier list ---------------- */
-const SOC={yt:{url:'https://youtube.com/@allstaruniversaldefense',name:'anime universal',handle:'@allstaruniversaldefense'},dc:{url:'https://discord.gg/jvTte9QGPY',name:'All-star Universe',handle:'discord.gg/jvTte9QGPY'}};
+const SOC={yt:{url:'https://youtube.com/@allstaruniversaldefense',name:'anime universal',handle:'@allstaruniversaldefense'},dc:{url:'https://discord.gg/jvTte9QGPY',name:'All-star Universe',handle:'discord.gg/jvTte9QGPY'},tt:{url:'https://www.tiktok.com/@allstaruniversaldefense',name:'allstaruniversaldefense',handle:'tiktok.com/@allstaruniversaldefense'}};
 const YT_SVG='<svg class="logo" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>';
 const DC_SVG='<svg class="logo" viewBox="0 0 28 20" aria-hidden="true"><rect x="2.5" width="23" height="20" rx="5" fill="#5865f2"/><path transform="translate(6.3 4.2) scale(.121)" fill="#fff" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z"/></svg>';
-const socialCard=k=>{const x=SOC[k];return `<a class="social" href="${x.url}" target="_blank" rel="noopener">${k==='yt'?YT_SVG:DC_SVG}<span><b>${esc(x.name)}</b><small>${esc(x.handle)}</small></span></a>`};
+const TT_SVG='<svg class="logo" viewBox="0 0 28 20" aria-hidden="true"><rect x="4" width="20" height="20" rx="5" fill="#2b2f36"/><g fill="#fff"><ellipse cx="10.4" cy="14.6" rx="2.3" ry="1.8" transform="rotate(-20 10.4 14.6)"/><ellipse cx="17.4" cy="13.2" rx="2.3" ry="1.8" transform="rotate(-20 17.4 13.2)"/><path d="M11.8 14.3V5.9l7-1.5v8.5h-1.2V7.1l-4.6 1v6.2z"/></g></svg>';
+const socialCard=k=>{const x=SOC[k];return `<a class="social" href="${x.url}" target="_blank" rel="noopener">${({yt:YT_SVG,dc:DC_SVG,tt:TT_SVG})[k]}<span><b>${esc(x.name)}</b><small>${esc(x.handle)}</small></span></a>`};
 const dateStr=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'});
 function rewardBits(r){const out=[];if(r.Gems)out.push(gems(r.Gems));if(r.Gold)out.push(gold(r.Gold));
   for(const [id,n] of Object.entries(r.Units||{}))out.push(`<span class="rw">${n}× ${mini(unitBy(id))}</span>`);
@@ -792,7 +824,7 @@ V.codes=()=>{const C=D.codes,next=C.goals.find(g=>g.likes>C.likes);
   <div class="tw"><table class="stack"><thead><tr><th class="n">Likes</th><th>Code</th><th>Reward</th></tr></thead><tbody>${C.goals.map(g=>`<tr class="${g.likes<=C.likes?'':'locked'}"><td class="n" data-l="Likes">${fmt(g.likes)}</td><td data-l="Code">${g.c&&g.likes<=C.likes?`<code>${esc(g.c)}</code>`:'Opens at the goal'}</td><td data-l="Reward"><div class="cr">${rewardBits(g.r)}</div></td></tr>`).join('')}</tbody></table></div>
   <h2 style="margin-top:22px">Expired codes</h2><div class="tw"><table class="stack"><thead><tr><th>Code</th><th>Reward</th></tr></thead><tbody>${C.expired.map(x=>`<tr><td data-l="Code"><code>${esc(x.c)}</code></td><td data-l="Reward"><div class="cr">${rewardBits(x.r)}</div></td></tr>`).join('')}</tbody></table></div>
   <p class="note">Read from the game's live code list on ${esc(dateStr(C.checked))}. New codes come out on our <a href="#socials">YouTube</a>.</p></section>`};
-V.socials=()=>`<section class="panel"><h1 class="pt">Socials</h1><div class="socials">${socialCard('yt')}${socialCard('dc')}</div></section>`;
+V.socials=()=>`<section class="panel"><h1 class="pt">Socials</h1><div class="socials">${socialCard('yt')}${socialCard('tt')}${socialCard('dc')}</div></section>`;
 /* tier list maker: state lives in this browser (localStorage) */
 const TL_COLORS=['#ff7f7f','#ffbf7f','#ffdf7f','#ffff7f','#bfff7f','#7fff7f','#7fffff','#7fbfff','#bf7fff','#ff7fdf','#cfcfcf'];
 const TL_DEFAULT=()=>({title:'My tier list',tiers:[['SSS',8],['SS',9],['S',0],['A',1],['B',2],['C',3],['D',4]].map(([n,c])=>({n,c:TL_COLORS[c],u:[]}))});
@@ -821,7 +853,7 @@ function tlRender(){
   const pool=TL_UNITS().filter(u=>!used.has(u.id)&&(!q||u.n.toLowerCase().includes(q))&&(!rs.length||rs.includes(Math.max(u.r,2))));
   document.getElementById('tlpool').innerHTML=pool.map(u=>tlIcon(u.id)).join('')||'<p class="muted small" style="margin:6px">No units left here.</p>';
 }
-function tlMove(id,tier,before){const x=tlState();for(const tr of x.tiers)tr.u=tr.u.filter(v=>v!==id);
+function tlMove(id,tier,before){SFX.play('Select');const x=tlState();for(const tr of x.tiers)tr.u=tr.u.filter(v=>v!==id);
   if(tier!=null&&x.tiers[tier]){const a=x.tiers[tier].u,k=before?a.indexOf(before):-1;if(k>=0)a.splice(k,0,id);else a.push(id)}tlSave(x);tlRender()}
 function tlDropTarget(cx,cy){const hit=document.elementFromPoint(cx,cy);if(!hit)return null;
   const drop=hit.closest('.tldrop');if(drop){const icon=hit.closest('.tli');let before=null;if(icon){const r=icon.getBoundingClientRect();before=cx<r.left+r.width/2?icon.dataset.id:(icon.nextElementSibling?.dataset.id||null)}return {tier:+drop.dataset.tier,before}}
@@ -898,7 +930,9 @@ function tlBind(){
     try{const blob=await tlImage();let saved=false;
       if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){try{await dl.save({filename:'astd-tier-list.png',data:blob});saved=true}catch(err){if(err&&err.code==='declined')saved=true}}}
       else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='astd-tier-list.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);saved=true}
-      if(!saved){const im=document.getElementById('tlimg');im.src=URL.createObjectURL(blob);document.getElementById('tlout').hidden=false}}
+      if(!saved){const im=document.getElementById('tlimg');im.src=URL.createObjectURL(blob);document.getElementById('tlout').hidden=false}
+      SFX.play('Task')}
+    catch(err){SFX.play('Error')}
     finally{btn.disabled=false;btn.textContent=label}});
 }
 
@@ -918,7 +952,7 @@ function route(){
   document.title=(h==='home'||!h?'':((document.querySelector('h1.pt')?.textContent||'')+' · '))+'Anime Star Tower Defense Wiki';
 }
 function bind(h){
-  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch(e){const c=b.parentElement.querySelector('code');if(c){const r=document.createRange();r.selectNodeContents(c);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}b.textContent='Selected'}setTimeout(()=>{b.textContent='Copy'},1600)}));
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied';SFX.play('Task')}catch(e){SFX.play('Click');const c=b.parentElement.querySelector('code');if(c){const r=document.createRange();r.selectNodeContents(c);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}b.textContent='Selected'}setTimeout(()=>{b.textContent='Copy'},1600)}));
   if(h==='enemies'){let w='';const f=()=>{const q=document.getElementById('eq').value.trim().toLowerCase();let n=0;document.querySelectorAll('#elist .enemy').forEach(e=>{const ok=(!w||e.dataset.w.split(' ').includes(w))&&(!q||e.dataset.n.includes(q));e.hidden=!ok;if(ok)n++});document.getElementById('enone').hidden=n>0};
     document.getElementById('eq').addEventListener('input',f);document.querySelectorAll('#ew button').forEach(b=>b.addEventListener('click',()=>{w=b.dataset.w;document.querySelectorAll('#ew button').forEach(x=>x.classList.toggle('on',x===b));f()}))}
   if(h==='tierlist')tlBind();
@@ -946,7 +980,7 @@ function bind(h){
 function tick(){document.querySelectorAll('.cd').forEach(el=>{const s=+el.dataset.to-Date.now()/1000;el.textContent=left(s);if(s<=0&&!el.dataset.done){el.dataset.done=1;setTimeout(route,1200)}})}
 function setupSearch(){
   const q=document.getElementById('q'),box=document.getElementById('sugg');let sel=-1,items=[];
-  const pages=[['Banners','banners'],['Summon rates','banners'],['Evolutions','evolutions'],['Skins','skins'],['Story mode','story'],['Infinite mode','infinite'],['Trials','trials'],['Shop','shop'],['Gamepasses','shop'],['Capsules','shop'],['Events','events'],['Progression','progress'],['Codes','codes'],['Like goals','codes'],['Tier list maker','tierlist'],['Discord','socials'],['YouTube','socials'],['Socials','socials'],['Enemies','enemies'],['Daily reward','progress'],['Tasks','progress'],['Enemy types','enemies'],['Mounts','cosmetics'],['Emote Shop','cosmetics'],['Update notes','updates']];
+  const pages=[['Banners','banners'],['Summon rates','banners'],['Evolutions','evolutions'],['Skins','skins'],['Story mode','story'],['Infinite mode','infinite'],['Trials','trials'],['Shop','shop'],['Gamepasses','shop'],['Capsules','shop'],['Events','events'],['Progression','progress'],['Codes','codes'],['Like goals','codes'],['Tier list maker','tierlist'],['Discord','socials'],['YouTube','socials'],['TikTok','socials'],['Socials','socials'],['Enemies','enemies'],['Daily reward','progress'],['Tasks','progress'],['Enemy types','enemies'],['Mounts','cosmetics'],['Emote Shop','cosmetics'],['Update notes','updates']];
   const show=()=>{const t=q.value.trim().toLowerCase();if(!t){box.style.display='none';return}
     items=[...D.units.filter(u=>u.n.toLowerCase().includes(t)||(u.a||'').toLowerCase().includes(t)).slice(0,8).map(u=>({h:'#unit-'+u.id,html:`<img class="face" src="${art(u.id)}" alt="">${esc(u.n)}${u.a?` <span class="muted small">${esc(u.a)}</span>`:''}`})),
       ...D.stories.filter(s=>s.n.toLowerCase().includes(t)).map(s=>({h:'#story-'+s.id,html:`<span class="chip">World</span>${esc(s.n)}`})),
@@ -957,7 +991,7 @@ function setupSearch(){
     sel=items.length?0:-1;box.innerHTML=items.length?items.map((it,i)=>`<a href="${it.h}" class="${i===sel?'on':''}">${it.html}</a>`).join(''):'<p class="muted" style="padding:10px;margin:0">Nothing found.</p>';box.style.display='block'};
   q.addEventListener('input',show);q.addEventListener('focus',show);
   q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;[...box.children].forEach((a,i)=>a.classList.toggle('on',i===sel))}
-    if(e.key==='Enter'&&items[sel]){location.hash=items[sel].h;q.value='';box.style.display='none';q.blur()}if(e.key==='Escape'){box.style.display='none';q.blur()}});
+    if(e.key==='Enter'&&items[sel]){SFX.play('Select');location.hash=items[sel].h;q.value='';box.style.display='none';q.blur()}if(e.key==='Escape'){box.style.display='none';q.blur()}});
   box.addEventListener('click',()=>{q.value='';box.style.display='none'});
   document.addEventListener('click',e=>{if(!e.target.closest('.search'))box.style.display='none'});
 }
